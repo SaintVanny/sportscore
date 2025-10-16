@@ -32,8 +32,8 @@ object Constants {
     val FILTER_CONTENT_LIST = listOf(
         FilterContent(R.drawable.football, Color.White, R.color.pink, "Soccer"),
         FilterContent(R.drawable.tennis, Black, R.color.white, "Tennis"),
-        FilterContent(R.drawable.test, Black, R.color.white, "Serie A"),
-        FilterContent(R.drawable.league, Black, R.color.white, "League 1"),
-        FilterContent(R.drawable.league, Black, R.color.white, "League 1")
+        FilterContent(R.drawable.test, Black, R.color.white, "Basketball"),
+        FilterContent(R.drawable.hockey, Black, R.color.white, "Hockey"),
+        FilterContent(R.drawable.golf, Black, R.color.white, "Golf")
     )
 }
