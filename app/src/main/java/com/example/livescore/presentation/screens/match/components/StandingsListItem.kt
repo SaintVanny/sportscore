@@ -1,4 +1,4 @@
-package com.example.livescore.presentation.screens.standings.components
+package com.example.livescore.presentation.screens.match.components
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background

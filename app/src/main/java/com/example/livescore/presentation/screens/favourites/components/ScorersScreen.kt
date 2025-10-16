@@ -1,4 +1,4 @@
-package com.example.livescore.presentation.screens.scorers.components
+package com.example.livescore.presentation.screens.favourites.components
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.livescore.R
-import com.example.livescore.presentation.screens.scorers.ScorersViewModel
+import com.example.livescore.presentation.screens.favourites.ScorersViewModel
 
 @Composable
 fun ScorersScreen(viewModel: ScorersViewModel = hiltViewModel()) {

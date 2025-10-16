@@ -1,4 +1,4 @@
-package com.example.livescore.presentation.screens.matches
+package com.example.livescore.presentation.screens.general
 
 import android.content.Context
 import androidx.compose.foundation.Image
@@ -31,10 +31,10 @@ import coil.size.Size
 import com.example.livescore.R
 import com.example.livescore.presentation.FilterContent
 import com.example.livescore.presentation.Screen
-import com.example.livescore.presentation.screens.matches.components.LiveMatchItem
-import com.example.livescore.presentation.screens.matches.components.MatchesViewModel
-import com.example.livescore.presentation.screens.matches.components.TopBar
-import com.example.livescore.presentation.screens.matches.components.UpcomingMatchesItem
+import com.example.livescore.presentation.screens.general.components.LiveMatchItem
+import com.example.livescore.presentation.screens.general.components.MatchesViewModel
+import com.example.livescore.presentation.screens.general.components.TopBar
+import com.example.livescore.presentation.screens.general.components.UpcomingMatchesItem
 import com.example.livescore.util.Constants.FILTER_CONTENT_LIST
 import com.example.livescore.util.gifLoader
 

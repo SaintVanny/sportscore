@@ -1,4 +1,4 @@
-package com.example.livescore.presentation.screens.standings.components
+package com.example.livescore.presentation.screens.match.components
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.livescore.R
-import com.example.livescore.presentation.screens.standings.StandingsViewModel
+import com.example.livescore.presentation.screens.match.StandingsViewModel
 import com.google.accompanist.swiperefresh.SwipeRefresh
 import com.google.accompanist.swiperefresh.rememberSwipeRefreshState
 

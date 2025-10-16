@@ -1,4 +1,4 @@
-package com.example.livescore.presentation.screens.scorers.components
+package com.example.livescore.presentation.screens.favourites.components
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
@@ -13,7 +13,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.rememberImagePainter
 import com.example.livescore.domain.models.ScorersModel
-import com.example.livescore.presentation.screens.standings.components.getTeamLogo
 
 @Composable
 fun ScorerListItem(scorer: ScorersModel) {

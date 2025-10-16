@@ -1,4 +1,4 @@
-package com.example.livescore.presentation.screens.standings
+package com.example.livescore.presentation.screens.match
 
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf

@@ -1,4 +1,4 @@
-package com.example.livescore.presentation.screens.matches
+package com.example.livescore.presentation.screens.general
 
 import com.example.livescore.domain.models.DataModel
 

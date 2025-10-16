@@ -1,4 +1,4 @@
-package com.example.livescore.presentation.screens.standings
+package com.example.livescore.presentation.screens.match
 
 import com.example.livescore.domain.models.StandingsModel
 

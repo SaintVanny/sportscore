@@ -1,4 +1,4 @@
-package com.example.livescore.presentation.screens.scorers
+package com.example.livescore.presentation.screens.favourites
 
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
