@@ -17,7 +17,7 @@ fun NavigationGraph(navController: NavHostController) {
         composable(BottomNavItem.General.screen_route) {
             MatchesScreen(navController = navController)
         }
-        composable(BottomNavItem.Standings.screen_route) {
+        composable(BottomNavItem.Match.screen_route) {
             StandingScreen()
         }
         composable(BottomNavItem.Topscorer.screen_route) {
