@@ -30,7 +30,7 @@ object Constants {
     const val PARAM_ODD_ID = "id"
 
     val FILTER_CONTENT_LIST = listOf(
-        FilterContent(R.drawable.premier_logo, Color.White, R.color.pink, "Premier League"),
+        FilterContent(R.drawable.football, Color.White, R.color.pink, "Football"),
         FilterContent(R.drawable.mylogo, Black, R.color.white, "Laliga"),
         FilterContent(R.drawable.test, Black, R.color.white, "Serie A"),
         FilterContent(R.drawable.league, Black, R.color.white, "League 1"),

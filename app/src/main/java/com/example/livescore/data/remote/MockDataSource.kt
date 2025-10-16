@@ -13,7 +13,7 @@ import com.example.livescore.data.remote.dto.standings.*
 object MockDataSource {
 
     /**
-     * Mock данные для списка матчей Premier League
+     * Mock данные для списка матчей Football
      */
     fun getMockMatches(): MatchesResponseDto {
         return MatchesResponseDto(
@@ -132,7 +132,7 @@ object MockDataSource {
     }
 
     /**
-     * Mock данные для турнирной таблицы Premier League
+     * Mock данные для турнирной таблицы Football
      */
     fun getMockStandings(): StandingsResponseDto {
         return StandingsResponseDto(
@@ -203,7 +203,7 @@ object MockDataSource {
     }
 
     /**
-     * Mock данные для списка бомбардиров Premier League
+     * Mock данные для списка бомбардиров Football
      */
     fun getMockScorers(): ScorersResponseDto {
         return ScorersResponseDto(

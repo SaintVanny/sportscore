@@ -50,7 +50,7 @@ fun LiveMatchItem(match: DataModel, onItemClicked: (match: DataModel) -> Unit) {
                         .padding(top = 10.dp)
                 ) {
                     Text(
-                        text = "Premier league",
+                        text = "Football",
                         fontSize = 22.sp,
                         color = Color.White,
                         fontWeight = FontWeight.Bold
