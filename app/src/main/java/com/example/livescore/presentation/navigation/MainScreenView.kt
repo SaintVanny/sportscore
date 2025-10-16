@@ -26,7 +26,7 @@ fun MainScreenView() {
 @Composable
 fun BottomNavigation(navController: NavController) {
     val items = listOf(
-        BottomNavItem.Games,
+        BottomNavItem.General,
         BottomNavItem.Standings,
         BottomNavItem.Topscorer
     )

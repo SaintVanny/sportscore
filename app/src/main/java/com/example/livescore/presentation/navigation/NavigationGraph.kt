@@ -13,8 +13,8 @@ import com.example.livescore.presentation.screens.standings.components.StandingS
 
 @Composable
 fun NavigationGraph(navController: NavHostController) {
-    NavHost(navController, startDestination = BottomNavItem.Games.screen_route) {
-        composable(BottomNavItem.Games.screen_route) {
+    NavHost(navController, startDestination = BottomNavItem.General.screen_route) {
+        composable(BottomNavItem.General.screen_route) {
             MatchesScreen(navController = navController)
         }
         composable(BottomNavItem.Standings.screen_route) {
