@@ -197,18 +197,20 @@ fun ChipComponent(
     isSelected: Boolean,
     onSelected: () -> Unit
 ) {
-    val contentColor = filter.contentColor
-    val chipBackground = filter.backgroundColor
     val filterText = filter.filterText
     val logo = filter.logo
 
     Chip(
         onClick = onSelected,
         colors = ChipDefaults.chipColors(
-            contentColor = if (isSelected) Color.White else contentColor,
-            backgroundColor = colorResource(
-                id = if (isSelected) R.color.pink else chipBackground
-            )
+            // Выбранный чип - белый текст, не выбранный - черный текст
+            contentColor = if (isSelected) Color.White else Color.Black,
+            // Выбранный чип - pink фон, не выбранный - white фон
+            backgroundColor = if (isSelected) {
+                colorResource(id = R.color.pink)
+            } else {
+                colorResource(id = R.color.white)
+            }
         ),
         shape = RoundedCornerShape(60.dp),
         // Добавляем border для выбранного чипа
