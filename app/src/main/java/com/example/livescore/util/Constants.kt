@@ -10,6 +10,9 @@ object Constants {
 
     const val API_KEY_TWO = "5854abc0-36b8-11ed-b9f8-af3e9ecb0bee"
 
+    /** Флаг для использования mock данных вместо реального API (при недоступности сервера) */
+    const val USE_MOCK_DATA = true
+
     const val GET_MATCHES = "api/v1/soccer/matches"
 
     const val PL_ID_MATCHES = "1980"

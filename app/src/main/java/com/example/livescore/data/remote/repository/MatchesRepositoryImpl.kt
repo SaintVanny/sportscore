@@ -3,10 +3,12 @@ package com.example.livescore.data.remote.repository
 import com.example.livescore.data.local.dao.MatchDetailsDao
 import com.example.livescore.data.local.dao.MatchesDao
 import com.example.livescore.data.remote.api.LivescoreApi
+import com.example.livescore.data.remote.MockDataSource
 import com.example.livescore.data.remote.mappers.toDomain
 import com.example.livescore.data.remote.mappers.toEntity
 import com.example.livescore.domain.models.*
 import com.example.livescore.domain.repository.MatchesRepository
+import com.example.livescore.util.Constants
 import com.example.livescore.util.Resource
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -25,7 +27,12 @@ class MatchesRepositoryImpl(
         emit(Resource.Loading(data = getMatchesFromDb))
 
         try {
-            val apiResponse = livescoreApi.getMatches()
+            // Используем mock данные если API недоступен
+            val apiResponse = if (Constants.USE_MOCK_DATA) {
+                MockDataSource.getMockMatches()
+            } else {
+                livescoreApi.getMatches()
+            }
 //            matchesDao.deleteMatches()
 //            matchesDao.insertMatches(apiResponse.data.map { it.toEntity() })
             val allMatches = apiResponse.data.map { it.toEntity() }
@@ -55,7 +62,12 @@ class MatchesRepositoryImpl(
         emit(Resource.Loading())
 
         try {
-            val response = livescoreApi.geStandings()
+            // Используем mock данные если API недоступен
+            val response = if (Constants.USE_MOCK_DATA) {
+                MockDataSource.getMockStandings()
+            } else {
+                livescoreApi.geStandings()
+            }
             val allStandings = response.data.standings.map { it.toEntity() }
             emit(Resource.Success(allStandings))
             return@flow
@@ -84,7 +96,12 @@ class MatchesRepositoryImpl(
 //        emit(Resource.Loading(data = getMatchDetailsFromDb))
 
         try {
-            val apiResponse = livescoreApi.getMatchDetails(id)
+            // Используем mock данные если API недоступен
+            val apiResponse = if (Constants.USE_MOCK_DATA) {
+                MockDataSource.getMockMatchDetails(id)
+            } else {
+                livescoreApi.getMatchDetails(id)
+            }
 //            matchesDao.deleteMatches()
 //            matchesDao.insertMatches(apiResponse.data.map { it.toEntity() })
             val allMatches = apiResponse.data.toEntity()
@@ -113,7 +130,12 @@ class MatchesRepositoryImpl(
         emit(Resource.Loading())
 
         try {
-            val response = livescoreApi.getOdds(id)
+            // Используем mock данные если API недоступен
+            val response = if (Constants.USE_MOCK_DATA) {
+                MockDataSource.getMockOdds(id)
+            } else {
+                livescoreApi.getOdds(id)
+            }
             val allStandings = response.data.toEntity()
             emit(Resource.Success(allStandings))
             return@flow
@@ -139,7 +161,12 @@ class MatchesRepositoryImpl(
         emit(Resource.Loading())
 
         try {
-            val response = livescoreApi.getScorers()
+            // Используем mock данные если API недоступен
+            val response = if (Constants.USE_MOCK_DATA) {
+                MockDataSource.getMockScorers()
+            } else {
+                livescoreApi.getScorers()
+            }
             val allScorers = response.data.map { it.toEntity() }
             emit(Resource.Success(allScorers))
             return@flow
