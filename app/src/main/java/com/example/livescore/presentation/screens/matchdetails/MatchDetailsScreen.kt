@@ -77,7 +77,7 @@ fun MatchDetailsScreen(
                                     .padding(top = 6.dp)
                             ) {
                                 Text(
-                                    text = "Football",
+                                    text = "Soccer",
                                     fontSize = 22.sp,
                                     color = Color.White,
                                     fontWeight = FontWeight.Bold
