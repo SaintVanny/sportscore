@@ -20,7 +20,7 @@ fun NavigationGraph(navController: NavHostController) {
         composable(BottomNavItem.Match.screen_route) {
             StandingScreen()
         }
-        composable(BottomNavItem.Topscorer.screen_route) {
+        composable(BottomNavItem.Favourites.screen_route) {
             ScorersScreen()
         }
         composable(

@@ -28,7 +28,7 @@ fun BottomNavigation(navController: NavController) {
     val items = listOf(
         BottomNavItem.General,
         BottomNavItem.Match,
-        BottomNavItem.Topscorer
+        BottomNavItem.Favourites
     )
     BottomNavigation(
         backgroundColor = colorResource(id = R.color.purple),
