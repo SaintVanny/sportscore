@@ -25,8 +25,19 @@ import coil.compose.rememberImagePainter
 import com.example.livescore.R
 import com.example.livescore.domain.models.DataModel
 
+/**
+ * Карточка Live матча
+ *
+ * @param match - данные матча
+ * @param sportName - название вида спорта для отображения в заголовке
+ * @param onItemClicked - callback для обработки клика по карточке
+ */
 @Composable
-fun LiveMatchItem(match: DataModel, onItemClicked: (match: DataModel) -> Unit) {
+fun LiveMatchItem(
+    match: DataModel,
+    sportName: String = "Soccer",
+    onItemClicked: (match: DataModel) -> Unit
+) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -50,7 +61,7 @@ fun LiveMatchItem(match: DataModel, onItemClicked: (match: DataModel) -> Unit) {
                         .padding(top = 10.dp)
                 ) {
                     Text(
-                        text = "Soccer",
+                        text = sportName,
                         fontSize = 22.sp,
                         color = Color.White,
                         fontWeight = FontWeight.Bold

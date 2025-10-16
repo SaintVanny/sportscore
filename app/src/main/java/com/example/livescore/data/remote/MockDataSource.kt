@@ -47,6 +47,16 @@ object MockDataSource {
                     status = "notstarted",
                     statusCode = 1,
                     minute = ""
+                ),
+                createMockMatchData(
+                    matchId = 1003,
+                    homeTeamName = "Manchester City",
+                    awayTeamName = "Tottenham",
+                    homeScore = 0,
+                    awayScore = 0,
+                    status = "notstarted",
+                    statusCode = 1,
+                    minute = ""
                 )
             ),
             query = com.example.livescore.data.remote.dto.matches.Query(

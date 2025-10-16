@@ -3,6 +3,7 @@ package com.example.livescore.util
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Color.Companion.Black
 import com.example.livescore.R
+import com.example.livescore.domain.models.SportType
 import com.example.livescore.presentation.FilterContent
 
 object Constants {
@@ -29,11 +30,12 @@ object Constants {
 
     const val PARAM_ODD_ID = "id"
 
+    /** Список фильтров видов спорта для UI с привязкой к SportType */
     val FILTER_CONTENT_LIST = listOf(
-        FilterContent(R.drawable.football, Color.White, R.color.pink, "Soccer"),
-        FilterContent(R.drawable.tennis, Black, R.color.white, "Tennis"),
-        FilterContent(R.drawable.test, Black, R.color.white, "Basketball"),
-        FilterContent(R.drawable.hockey, Black, R.color.white, "Hockey"),
-        FilterContent(R.drawable.golf, Black, R.color.white, "Golf")
+        FilterContent(R.drawable.football, Color.White, R.color.pink, "Soccer", SportType.SOCCER),
+        FilterContent(R.drawable.tennis, Black, R.color.white, "Tennis", SportType.TENNIS),
+        FilterContent(R.drawable.test, Black, R.color.white, "Basketball", SportType.BASKETBALL),
+        FilterContent(R.drawable.hockey, Black, R.color.white, "Hockey", SportType.HOCKEY),
+        FilterContent(R.drawable.golf, Black, R.color.white, "Golf", SportType.GOLF)
     )
 }

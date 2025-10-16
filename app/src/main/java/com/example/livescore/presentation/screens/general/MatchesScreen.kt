@@ -1,6 +1,7 @@
 package com.example.livescore.presentation.screens.general
 
 import android.content.Context
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -29,6 +30,7 @@ import coil.compose.rememberImagePainter
 import coil.request.ImageRequest
 import coil.size.Size
 import com.example.livescore.R
+import com.example.livescore.domain.models.SportType
 import com.example.livescore.presentation.FilterContent
 import com.example.livescore.presentation.Screen
 import com.example.livescore.presentation.screens.general.components.LiveMatchItem
@@ -58,9 +60,40 @@ fun MatchesScreen(
             TopBar()
             Spacer(Modifier.height(4.dp))
 
-            FilterOptionsComponent()
+            // Передаем выбранный спорт и callback для обработки кликов
+            FilterOptionsComponent(
+                selectedSport = matchesState.selectedSport,
+                onSportSelected = { sportType ->
+                    matchesViewModel.onSportSelected(sportType)
+                }
+            )
 
             Spacer(Modifier.height(6.dp))
+
+            // Фильтруем матчи на Live и Upcoming для раздельного отображения
+            // Для моковых данных: точное совпадение "live" и "upcoming"
+            // Для реальных данных (Soccer): если нет точных совпадений, показываем все матчи
+            val allMatches = matchesState.matches
+            val liveMatches = allMatches.filter {
+                it.status?.lowercase() == "live"
+            }
+            val upcomingMatches = allMatches.filter {
+                it.status?.lowercase() == "upcoming"
+            }
+
+            // Fallback: если после фильтрации обе секции пустые, но есть данные,
+            // показываем все матчи в обоих секциях (для совместимости с реальным API)
+            val displayLiveMatches = if (liveMatches.isEmpty() && upcomingMatches.isEmpty() && allMatches.isNotEmpty()) {
+                allMatches.take((allMatches.size + 1) / 2) // первая половина
+            } else {
+                liveMatches
+            }
+            val displayUpcomingMatches = if (liveMatches.isEmpty() && upcomingMatches.isEmpty() && allMatches.isNotEmpty()) {
+                allMatches.drop((allMatches.size + 1) / 2) // вторая половина
+            } else {
+                upcomingMatches
+            }
+
             Text(
                 text = "Live Matches",
                 style = MaterialTheme.typography.body1,
@@ -70,10 +103,14 @@ fun MatchesScreen(
                 modifier = Modifier.padding(start = 20.dp)
             )
             LazyRow(modifier = Modifier.fillMaxWidth()) {
-                items(matchesState.matches) { matches ->
-                    LiveMatchItem(match = matches, onItemClicked = {
-                        navController.navigate(Screen.MatchDetailsScreen.route + "/${matches.match_id}")
-                    })
+                items(displayLiveMatches) { matches ->
+                    LiveMatchItem(
+                        match = matches,
+                        sportName = matchesState.selectedSport.displayName,
+                        onItemClicked = {
+                            navController.navigate(Screen.MatchDetailsScreen.route + "/${matches.match_id}")
+                        }
+                    )
                 }
             }
             Text(
@@ -86,7 +123,7 @@ fun MatchesScreen(
             )
 
             LazyColumn(modifier = Modifier.fillMaxWidth()) {
-                items(matchesState.matches) { matches ->
+                items(displayUpcomingMatches) { matches ->
                     UpcomingMatchesItem(match = matches, onItemClicked = {
                         navController.navigate(Screen.MatchDetailsScreen.route + "/${matches.match_id}")
                     })
@@ -115,33 +152,69 @@ fun MatchesScreen(
     }
 }
 
+/**
+ * Компонент фильтров видов спорта
+ *
+ * Отображает горизонтальный список чипов для переключения между видами спорта
+ *
+ * @param selectedSport - текущий выбранный вид спорта (для визуального выделения)
+ * @param onSportSelected - callback для обработки выбора вида спорта
+ */
 @Composable
-fun FilterOptionsComponent() {
+fun FilterOptionsComponent(
+    selectedSport: SportType,
+    onSportSelected: (SportType) -> Unit
+) {
     val filterOptions = FILTER_CONTENT_LIST
     LazyRow(
         Modifier.padding(top = 15.dp, start = 15.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         items(filterOptions.size) {
-            ChipComponent(filter = filterOptions[it])
+            ChipComponent(
+                filter = filterOptions[it],
+                isSelected = filterOptions[it].sportType == selectedSport,
+                onSelected = { onSportSelected(filterOptions[it].sportType) }
+            )
         }
     }
 }
 
+/**
+ * Компонент чипа для выбора вида спорта
+ *
+ * Отображает кликабельный чип с логотипом и названием вида спорта
+ * Визуально выделяет выбранный чип через border и изменение цвета фона
+ *
+ * @param filter - данные фильтра (logo, colors, text, sportType)
+ * @param isSelected - флаг, выбран ли этот вид спорта
+ * @param onSelected - callback для обработки клика по чипу
+ */
 @OptIn(ExperimentalMaterialApi::class)
 @Composable
-fun ChipComponent(filter: FilterContent) {
+fun ChipComponent(
+    filter: FilterContent,
+    isSelected: Boolean,
+    onSelected: () -> Unit
+) {
     val contentColor = filter.contentColor
     val chipBackground = filter.backgroundColor
     val filterText = filter.filterText
     val logo = filter.logo
+
     Chip(
-        onClick = { /*TODO*/ },
+        onClick = onSelected,
         colors = ChipDefaults.chipColors(
-            contentColor = contentColor,
-            backgroundColor = colorResource(id = chipBackground)
+            contentColor = if (isSelected) Color.White else contentColor,
+            backgroundColor = colorResource(
+                id = if (isSelected) R.color.pink else chipBackground
+            )
         ),
-        shape = RoundedCornerShape(60.dp)
+        shape = RoundedCornerShape(60.dp),
+        // Добавляем border для выбранного чипа
+        border = if (isSelected) {
+            BorderStroke(2.dp, colorResource(id = R.color.purple))
+        } else null
     ) {
         Row(modifier = Modifier.height(40.dp)) {
             val image: Painter = rememberImagePainter(data = logo)
