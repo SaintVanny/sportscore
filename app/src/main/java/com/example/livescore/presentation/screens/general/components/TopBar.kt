@@ -57,7 +57,7 @@ fun TopBar(
         Spacer(modifier = Modifier.width(20.dp))
 
         val annotatedString = buildAnnotatedString {
-            append("Livesc")
+            append("Sportsc")
             appendInlineContent(id = "imageId")
             append("re")
         }
