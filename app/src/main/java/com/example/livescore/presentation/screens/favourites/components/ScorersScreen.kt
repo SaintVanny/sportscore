@@ -1,92 +1,203 @@
 package com.example.livescore.presentation.screens.favourites.components
 
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.CircularProgressIndicator
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
+import androidx.compose.material.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.colorResource
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.livescore.R
-import com.example.livescore.presentation.screens.favourites.ScorersViewModel
+import com.example.livescore.presentation.screens.favourites.FavouriteTab
+import com.example.livescore.presentation.screens.favourites.FavouritesViewModel
 
+/**
+ * Экран Favourites с тремя табами (Tournaments, Players, Teams)
+ * и разделением на две секции:
+ * - Верхняя: список избранных элементов
+ * - Нижняя: матчи с избранными элементами (Events)
+ */
 @Composable
-fun ScorersScreen(viewModel: ScorersViewModel = hiltViewModel()) {
+fun ScorersScreen(viewModel: FavouritesViewModel = hiltViewModel()) {
 
-    val scorerstate = viewModel.state.value
+    val selectedTab = viewModel.selectedTab.value
+    val screenState = viewModel.screenState.value
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            Image(
-                painter = painterResource(id = R.drawable.three), contentDescription = "",
-                modifier = Modifier
-                    .height(200.dp)
-                    .fillMaxWidth().fillMaxHeight(),
-                contentScale = ContentScale.Crop
+    Column(modifier = Modifier.fillMaxSize()) {
+        // === Верхняя половина экрана (табы + список избранного) ===
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(0.5f)
+        ) {
+            // TabRow с тремя табами
+            FavouriteTabs(
+                selectedTab = selectedTab,
+                onTabSelected = { tab ->
+                    viewModel.onTabSelected(tab)
+                }
             )
 
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(Color.LightGray)
-            ) {
-                Row(modifier = Modifier.padding(10.dp)) {
-                    Text(
-                        text = "Pos",
-                        fontSize = 14.sp,
-                        modifier = Modifier.padding(start = 10.dp)
-                    )
-                    Spacer(modifier = Modifier.width(40.dp))
-                    Text(
-                        text = "Player name",
-                        fontSize = 14.sp
-                    )
-
-                    Spacer(modifier = Modifier.width(120.dp))
-                    Text(
-                        text = "Goals",
-                        fontSize = 14.sp
-                    )
+            // Динамический контент в зависимости от selectedTab
+            when (selectedTab) {
+                FavouriteTab.TOURNAMENTS -> {
+                    if (screenState.favouriteTournaments.isEmpty()) {
+                        EmptyFavouritesPlaceholder("Нет избранных турниров")
+                    } else {
+                        LazyColumn(modifier = Modifier.fillMaxSize()) {
+                            items(screenState.favouriteTournaments) { tournament ->
+                                TournamentListItem(tournament = tournament)
+                            }
+                        }
+                    }
                 }
-            }
-            LazyColumn() {
-                items(scorerstate.scorer) { scorer ->
-                    ScorerListItem(
-                        scorer = scorer,
-                    )
+                FavouriteTab.TEAMS -> {
+                    if (screenState.favouriteTeams.isEmpty()) {
+                        EmptyFavouritesPlaceholder("Нет избранных команд")
+                    } else {
+                        LazyColumn(modifier = Modifier.fillMaxSize()) {
+                            items(screenState.favouriteTeams) { team ->
+                                TeamListItem(team = team)
+                            }
+                        }
+                    }
+                }
+                FavouriteTab.PLAYERS -> {
+                    if (screenState.favouritePlayers.isEmpty()) {
+                        EmptyFavouritesPlaceholder("Нет избранных игроков")
+                    } else {
+                        LazyColumn(modifier = Modifier.fillMaxSize()) {
+                            items(screenState.favouritePlayers) { player ->
+                                PlayerListItem(player = player)
+                            }
+                        }
+                    }
                 }
             }
         }
-        if (scorerstate.error.isNotBlank()) {
+
+        // === Нижняя половина экрана (Events) ===
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(0.5f)
+        ) {
+            // Заголовок Events
             Text(
-                text = scorerstate.error,
-                color = MaterialTheme.colors.error,
-                textAlign = TextAlign.Center,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp)
-                    .align(Alignment.Center)
+                text = "Events",
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color.Black,
+                modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 8.dp)
+            )
+
+            // Список матчей с loading/error состояниями
+            Box(modifier = Modifier.fillMaxSize()) {
+                when {
+                    screenState.isMatchesLoading -> {
+                        CircularProgressIndicator(
+                            modifier = Modifier.align(Alignment.Center),
+                            color = colorResource(id = R.color.purple)
+                        )
+                    }
+                    screenState.matchesError.isNotBlank() -> {
+                        Text(
+                            text = screenState.matchesError,
+                            color = MaterialTheme.colors.error,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp)
+                                .align(Alignment.Center)
+                        )
+                    }
+                    screenState.favouriteMatches.isEmpty() -> {
+                        Text(
+                            text = "Нет матчей с избранными элементами",
+                            fontSize = 14.sp,
+                            color = Color.Gray,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp)
+                                .align(Alignment.Center)
+                        )
+                    }
+                    else -> {
+                        LazyColumn(modifier = Modifier.fillMaxSize()) {
+                            items(screenState.favouriteMatches) { match ->
+                                MatchEventItem(match = match)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Компонент TabRow с тремя табами: Tournaments, Players, Teams
+ */
+@Composable
+fun FavouriteTabs(
+    selectedTab: FavouriteTab,
+    onTabSelected: (FavouriteTab) -> Unit
+) {
+    val tabs = listOf(
+        FavouriteTab.TOURNAMENTS to "Tournaments",
+        FavouriteTab.PLAYERS to "Players",
+        FavouriteTab.TEAMS to "Teams"
+    )
+
+    val selectedIndex = tabs.indexOfFirst { it.first == selectedTab }
+
+    TabRow(
+        selectedTabIndex = selectedIndex,
+        backgroundColor = colorResource(id = R.color.purple),
+        contentColor = Color.White
+    ) {
+        tabs.forEach { (tab, title) ->
+            Tab(
+                text = {
+                    Text(
+                        text = title,
+                        color = if (selectedTab == tab) Color.White else Color.LightGray,
+                        fontSize = 14.sp
+                    )
+                },
+                selected = selectedTab == tab,
+                onClick = {
+                    onTabSelected(tab)
+                }
             )
         }
-        if (scorerstate.isLoading) {
-            CircularProgressIndicator(
-                modifier = Modifier.align(Alignment.Center),
-                color = colorResource(
-                    id = R.color.purple
-                )
-            )
-        }
+    }
+}
+
+/**
+ * Placeholder для пустых списков избранного
+ */
+@Composable
+fun EmptyFavouritesPlaceholder(message: String) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = message,
+            fontSize = 14.sp,
+            color = Color.Gray,
+            textAlign = TextAlign.Center
+        )
     }
 }
