@@ -97,4 +97,46 @@ object AppModule {
             .readTimeout(15, TimeUnit.SECONDS)
         return okHttpClient.build()
     }
+
+    // === Favourites DAO providers ===
+
+    /**
+     * Предоставить FavouriteTeamsDao для работы с избранными командами
+     */
+    @Provides
+    @Singleton
+    fun provideFavouriteTeamsDao(database: LivescoreDatabase) = database.FavouriteTeamsDao()
+
+    /**
+     * Предоставить FavouritePlayersDao для работы с избранными игроками
+     */
+    @Provides
+    @Singleton
+    fun provideFavouritePlayersDao(database: LivescoreDatabase) = database.FavouritePlayersDao()
+
+    /**
+     * Предоставить FavouriteTournamentsDao для работы с избранными турнирами
+     */
+    @Provides
+    @Singleton
+    fun provideFavouriteTournamentsDao(database: LivescoreDatabase) = database.FavouriteTournamentsDao()
+
+    // === Favourites Repository ===
+
+    /**
+     * Предоставить FavouritesRepository для работы с избранным
+     */
+    @Provides
+    @Singleton
+    fun provideFavouritesRepository(
+        teamsDao: com.example.livescore.data.local.dao.FavouriteTeamsDao,
+        playersDao: com.example.livescore.data.local.dao.FavouritePlayersDao,
+        tournamentsDao: com.example.livescore.data.local.dao.FavouriteTournamentsDao
+    ): com.example.livescore.domain.repository.FavouritesRepository {
+        return com.example.livescore.data.remote.repository.FavouritesRepositoryImpl(
+            teamsDao = teamsDao,
+            playersDao = playersDao,
+            tournamentsDao = tournamentsDao
+        )
+    }
 }

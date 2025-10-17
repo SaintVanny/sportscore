@@ -34,11 +34,18 @@ import androidx.compose.ui.unit.sp
 import com.example.livescore.R
 import com.example.livescore.data.remote.dto.matchdetails.Lineup
 import com.example.livescore.data.remote.dto.matchdetails.MatchEvent
+import com.example.livescore.domain.models.FavouriteEntity
 import com.example.livescore.domain.models.MatchDetailsModel
 import com.example.livescore.ui.theme.SpAtkColor
 
 @Composable
-fun TabScreenOne(tabName: String, match: List<MatchEvent>, one: Int, two: Int) {
+fun TabScreenOne(
+    tabName: String,
+    match: List<MatchEvent>,
+    one: Int,
+    two: Int,
+    onPlayerClick: (FavouriteEntity.Player) -> Unit = {}
+) {
     Column(
             modifier = Modifier.fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -98,7 +105,16 @@ fun TabScreenOne(tabName: String, match: List<MatchEvent>, one: Int, two: Int) {
                                                     text = item.player_name + goalType + " (${item.result})",
                                                     fontWeight = FontWeight.Bold,
                                                     fontSize = 14.sp,
-                                                    color = if (item.own_goal) Color.Red else Color.Black
+                                                    color = if (item.own_goal) Color.Red else Color.Black,
+                                                    modifier = Modifier.clickable {
+                                                        onPlayerClick(
+                                                            FavouriteEntity.Player(
+                                                                playerId = item.player_id,
+                                                                playerName = item.player_name,
+                                                                teamName = null
+                                                            )
+                                                        )
+                                                    }
                                             )
                                             if (item.related_player_name != null && !item.penalty) {
                                                 Text(
@@ -375,7 +391,16 @@ fun TabScreenOne(tabName: String, match: List<MatchEvent>, one: Int, two: Int) {
                                                     text = item.player_name + goalType + " (${item.result})",
                                                     fontWeight = FontWeight.Bold,
                                                     fontSize = 14.sp,
-                                                    color = if (item.own_goal) Color.Red else Color.Black
+                                                    color = if (item.own_goal) Color.Red else Color.Black,
+                                                    modifier = Modifier.clickable {
+                                                        onPlayerClick(
+                                                            FavouriteEntity.Player(
+                                                                playerId = item.player_id,
+                                                                playerName = item.player_name,
+                                                                teamName = null
+                                                            )
+                                                        )
+                                                    }
                                             )
                                             if (item.related_player_name != null && !item.penalty) {
                                                 Text(
@@ -661,7 +686,13 @@ fun TabScreenOne(tabName: String, match: List<MatchEvent>, one: Int, two: Int) {
 }
 
 @Composable
-fun TabScreenTwo(tabName: String, lineup: List<Lineup>, one: Int, two: Int) {
+fun TabScreenTwo(
+    tabName: String,
+    lineup: List<Lineup>,
+    one: Int,
+    two: Int,
+    onPlayerClick: (FavouriteEntity.Player) -> Unit = {}
+) {
     Card(
             modifier = Modifier
                     .padding(6.dp)
@@ -713,7 +744,17 @@ fun TabScreenTwo(tabName: String, lineup: List<Lineup>, one: Int, two: Int) {
                                         Text(
                                                 text = items.lastname,
                                                 fontSize = 14.sp,
-                                                modifier = Modifier.align(CenterVertically)
+                                                modifier = Modifier
+                                                    .align(CenterVertically)
+                                                    .clickable {
+                                                        onPlayerClick(
+                                                            FavouriteEntity.Player(
+                                                                playerId = items.player_id,
+                                                                playerName = items.lastname,
+                                                                teamName = null
+                                                            )
+                                                        )
+                                                    }
                                         )
 
                                         Spacer(modifier = Modifier.width(20.dp))
@@ -768,7 +809,17 @@ fun TabScreenTwo(tabName: String, lineup: List<Lineup>, one: Int, two: Int) {
                                         Text(
                                                 text = items.lastname,
                                                 fontSize = 14.sp,
-                                                modifier = Modifier.align(CenterVertically)
+                                                modifier = Modifier
+                                                    .align(CenterVertically)
+                                                    .clickable {
+                                                        onPlayerClick(
+                                                            FavouriteEntity.Player(
+                                                                playerId = items.player_id,
+                                                                playerName = items.lastname,
+                                                                teamName = null
+                                                            )
+                                                        )
+                                                    }
                                         )
 
                                         Spacer(modifier = Modifier.width(20.dp))

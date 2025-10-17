@@ -3,6 +3,7 @@ package com.example.livescore.presentation.screens.matchdetails
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -26,7 +27,9 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.rememberImagePainter
 import com.example.livescore.data.remote.dto.matchdetails.Lineup
 import com.example.livescore.data.remote.dto.matchdetails.MatchEvent
+import com.example.livescore.domain.models.FavouriteEntity
 import com.example.livescore.domain.models.MatchDetailsModel
+import com.example.livescore.presentation.components.AddToFavouritesDialog
 import com.example.livescore.presentation.screens.matchdetails.components.TabScreenOne
 import com.example.livescore.presentation.screens.matchdetails.components.TabScreenThree
 import com.example.livescore.presentation.screens.matchdetails.components.TabScreenTwo
@@ -133,7 +136,18 @@ fun MatchDetailsScreen(
                                         text = "${match.home_team?.name}",
                                         style = MaterialTheme.typography.body1,
                                         color = Color.White,
-                                        fontSize = 15.sp
+                                        fontSize = 15.sp,
+                                        modifier = Modifier.clickable {
+                                            match.home_team?.let { homeTeam ->
+                                                matchdetailsViewModel.onEntityNameClick(
+                                                    FavouriteEntity.Team(
+                                                        teamId = homeTeam.team_id,
+                                                        teamName = homeTeam.name,
+                                                        logo = homeTeam.logo
+                                                    )
+                                                )
+                                            }
+                                        }
                                     )
                                     Text(
                                         text = "     Home",
@@ -221,7 +235,18 @@ fun MatchDetailsScreen(
                                         text = "${match.away_team?.name}",
                                         style = MaterialTheme.typography.body1,
                                         color = Color.White,
-                                        fontSize = 15.sp
+                                        fontSize = 15.sp,
+                                        modifier = Modifier.clickable {
+                                            match.away_team?.let { awayTeam ->
+                                                matchdetailsViewModel.onEntityNameClick(
+                                                    FavouriteEntity.Team(
+                                                        teamId = awayTeam.team_id,
+                                                        teamName = awayTeam.name,
+                                                        logo = awayTeam.logo
+                                                    )
+                                                )
+                                            }
+                                        }
                                     )
                                     Text(
                                         text = "     Away",
@@ -253,6 +278,9 @@ fun MatchDetailsScreen(
                 match.lineups!!,
                 match,
                 match.match_id.toString(),
+                onPlayerClick = { player ->
+                    matchdetailsViewModel.onEntityNameClick(player)
+                }
             )
         }
 
@@ -276,6 +304,27 @@ fun MatchDetailsScreen(
             )
         }
     }
+
+    // Диалог добавления в избранное
+    if (matchdetailsViewModel.showFavouritesDialog.value) {
+        matchdetailsViewModel.selectedEntity.value?.let { entity ->
+            val entityName = when (entity) {
+                is FavouriteEntity.Team -> entity.teamName
+                is FavouriteEntity.Player -> entity.playerName
+                is FavouriteEntity.Tournament -> entity.leagueName
+            }
+
+            AddToFavouritesDialog(
+                entityName = entityName,
+                onConfirm = {
+                    matchdetailsViewModel.addToFavourites()
+                },
+                onDismiss = {
+                    matchdetailsViewModel.dismissDialog()
+                }
+            )
+        }
+    }
 }
 
 @ExperimentalPagerApi
@@ -287,6 +336,7 @@ fun TabScreen(
     lineup: List<Lineup>,
     masa: MatchDetailsModel,
     matchId: String,
+    onPlayerClick: (FavouriteEntity.Player) -> Unit
 ) {
     val pagerState = rememberPagerState(pageCount = 3)
 
@@ -294,7 +344,7 @@ fun TabScreen(
         modifier = Modifier.background(Color.White)
     ) {
         Tabs(pagerState = pagerState)
-        TabsContent(pagerState = pagerState, match, one, two, lineup, masa, matchId)
+        TabsContent(pagerState = pagerState, match, one, two, lineup, masa, matchId, onPlayerClick)
     }
 }
 
@@ -355,6 +405,7 @@ fun TabsContent(
     lineup: List<Lineup>,
     masa: MatchDetailsModel,
     matchId: String,
+    onPlayerClick: (FavouriteEntity.Player) -> Unit
 ) {
 
     HorizontalPager(state = pagerState) { page ->
@@ -363,13 +414,15 @@ fun TabsContent(
                 tabName = "This is a Match events Tab Layout",
                 match = match,
                 one = one,
-                two = two
+                two = two,
+                onPlayerClick = onPlayerClick
             )
             1 -> TabScreenTwo(
                 tabName = "This is a Lineup tab Layout",
                 lineup = lineup,
                 one = one,
-                two = two
+                two = two,
+                onPlayerClick = onPlayerClick
             )
             2 -> TabScreenThree(tabName = "This is a stats tab Layout", stata = masa)
         }

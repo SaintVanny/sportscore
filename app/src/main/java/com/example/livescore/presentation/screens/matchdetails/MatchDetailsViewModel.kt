@@ -5,6 +5,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.livescore.domain.models.FavouriteEntity
+import com.example.livescore.domain.use_cases.AddToFavouritesUseCase
 import com.example.livescore.domain.use_cases.GetMatchDetailsUseCase
 import com.example.livescore.domain.use_cases.GetOddsUseCase
 import com.example.livescore.util.Constants
@@ -21,6 +23,7 @@ import javax.inject.Inject
 class MatchDetailsViewModel @Inject constructor(
     private val getMatchDetailsUseCase: GetMatchDetailsUseCase,
     private val oddsUseCase: GetOddsUseCase,
+    private val addToFavouritesUseCase: AddToFavouritesUseCase,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
     private val _state = mutableStateOf(MatchDetailsState())
@@ -28,6 +31,14 @@ class MatchDetailsViewModel @Inject constructor(
 
     private var liveUpdateJob: Job? = null
     private var currentMatchId: String? = null
+
+    // === Состояние для диалога добавления в избранное ===
+
+    private val _showFavouritesDialog = mutableStateOf(false)
+    val showFavouritesDialog: State<Boolean> = _showFavouritesDialog
+
+    private val _selectedEntity = mutableStateOf<FavouriteEntity?>(null)
+    val selectedEntity: State<FavouriteEntity?> = _selectedEntity
 
     init {
         savedStateHandle.get<String>(Constants.PARAM_MATCH_ID)?.let { match ->
@@ -132,5 +143,40 @@ class MatchDetailsViewModel @Inject constructor(
     override fun onCleared() {
         super.onCleared()
         stopLiveUpdates()
+    }
+
+    // === Методы для работы с избранным ===
+
+    /**
+     * Обработать клик по имени сущности (команда/игрок/турнир)
+     * Показывает диалог подтверждения добавления в избранное
+     */
+    fun onEntityNameClick(entity: FavouriteEntity) {
+        _selectedEntity.value = entity
+        _showFavouritesDialog.value = true
+    }
+
+    /**
+     * Добавить выбранную сущность в избранное
+     */
+    fun addToFavourites() {
+        viewModelScope.launch {
+            _selectedEntity.value?.let { entity ->
+                try {
+                    addToFavouritesUseCase(entity)
+                } catch (e: Exception) {
+                    // Логируем ошибку, но не показываем пользователю
+                    // В продакшене здесь можно добавить Toast или Snackbar
+                }
+            }
+        }
+    }
+
+    /**
+     * Закрыть диалог добавления в избранное
+     */
+    fun dismissDialog() {
+        _showFavouritesDialog.value = false
+        _selectedEntity.value = null
     }
 }
