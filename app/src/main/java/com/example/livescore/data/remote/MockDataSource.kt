@@ -330,9 +330,9 @@ object MockDataSource {
                     city = "Manchester",
                     country_id = 42
                 ),
-                lineups = emptyList(),
-                match_statistics = emptyList(),
-                match_events = emptyList()
+                lineups = createMockLineups(),
+                match_statistics = createMockMatchStatistics(),
+                match_events = createMockMatchEvents()
             ),
             query = com.example.livescore.data.remote.dto.matchdetails.Query(
                 apikey = "mock_api_key"
@@ -375,6 +375,269 @@ object MockDataSource {
             query = com.example.livescore.data.remote.dto.odds.Query(
                 apikey = "mock_api_key",
                 type = "prematch"
+            )
+        )
+    }
+
+    /**
+     * Создает mock события матча с различными типами
+     */
+    private fun createMockMatchEvents(): List<MatchEvent> {
+        return listOf(
+            // Гол домашней команды
+            MatchEvent(
+                extra_minute = 0,
+                injured = "",
+                minute = 12,
+                own_goal = false,
+                penalty = false,
+                player_id = 401,
+                player_name = "Bruno Fernandes",
+                reason = "",
+                related_player_id = 402,
+                related_player_name = "Marcus Rashford",
+                result = "1-0",
+                team_id = 40,
+                type = "goal"
+            ),
+            // Желтая карточка гостевой команды
+            MatchEvent(
+                extra_minute = 0,
+                injured = "",
+                minute = 25,
+                own_goal = false,
+                penalty = false,
+                player_id = 331,
+                player_name = "Virgil van Dijk",
+                reason = "Foul",
+                related_player_id = 0,
+                related_player_name = "",
+                result = "",
+                team_id = 33,
+                type = "yellowcard"
+            ),
+            // Пенальти и гол гостевой команды
+            MatchEvent(
+                extra_minute = 0,
+                injured = "",
+                minute = 38,
+                own_goal = false,
+                penalty = true,
+                player_id = 332,
+                player_name = "Mohamed Salah",
+                reason = "",
+                related_player_id = 0,
+                related_player_name = "",
+                result = "1-1",
+                team_id = 33,
+                type = "goal"
+            ),
+            // Замена домашней команды
+            MatchEvent(
+                extra_minute = 0,
+                injured = "",
+                minute = 56,
+                own_goal = false,
+                penalty = false,
+                player_id = 403,
+                player_name = "Jadon Sancho",
+                reason = "Tactical",
+                related_player_id = 404,
+                related_player_name = "Antony",
+                result = "",
+                team_id = 40,
+                type = "substitution"
+            ),
+            // Красная карточка гостевой команды
+            MatchEvent(
+                extra_minute = 0,
+                injured = "",
+                minute = 64,
+                own_goal = false,
+                penalty = false,
+                player_id = 333,
+                player_name = "Trent Alexander-Arnold",
+                reason = "Violent conduct",
+                related_player_id = 0,
+                related_player_name = "",
+                result = "",
+                team_id = 33,
+                type = "redcard"
+            ),
+            // Автогол гостевой команды
+            MatchEvent(
+                extra_minute = 0,
+                injured = "",
+                minute = 78,
+                own_goal = true,
+                penalty = false,
+                player_id = 334,
+                player_name = "Andrew Robertson",
+                reason = "",
+                related_player_id = 0,
+                related_player_name = "",
+                result = "2-1",
+                team_id = 33,
+                type = "goal"
+            ),
+            // Замена гостевой команды
+            MatchEvent(
+                extra_minute = 0,
+                injured = "",
+                minute = 85,
+                own_goal = false,
+                penalty = false,
+                player_id = 335,
+                player_name = "Darwin Nunez",
+                reason = "Tactical",
+                related_player_id = 336,
+                related_player_name = "Luis Diaz",
+                result = "",
+                team_id = 33,
+                type = "substitution"
+            )
+        )
+    }
+
+    /**
+     * Создает mock статистику матча с владением мячом
+     */
+    private fun createMockMatchStatistics(): List<MatchStatistic> {
+        return listOf(
+            // Статистика домашней команды
+            MatchStatistic(
+                attacks = 112,
+                ball_safe = 348,
+                corners = 6,
+                dangerous_attacks = 58,
+                fouls = 12,
+                free_kick = 18,
+                goal_attempts = 14,
+                goal_kick = 8,
+                goals = 2,
+                injuries = 0,
+                offsides = 3,
+                penalties = 0,
+                possessionpercent = 58,
+                possessiontime = 0,
+                redcards = 0,
+                shots_blocked = 4,
+                shots_off_target = 5,
+                shots_on_target = 9,
+                shots_total = 14,
+                substitutions = 3,
+                team_id = 40,
+                team_name = "Manchester United",
+                throw_in = 22,
+                yellowcards = 2,
+                yellowredcards = 0
+            ),
+            // Статистика гостевой команды
+            MatchStatistic(
+                attacks = 98,
+                ball_safe = 290,
+                corners = 4,
+                dangerous_attacks = 42,
+                fouls = 15,
+                free_kick = 14,
+                goal_attempts = 11,
+                goal_kick = 10,
+                goals = 1,
+                injuries = 0,
+                offsides = 2,
+                penalties = 1,
+                possessionpercent = 42,
+                possessiontime = 0,
+                redcards = 1,
+                shots_blocked = 3,
+                shots_off_target = 4,
+                shots_on_target = 7,
+                shots_total = 11,
+                substitutions = 3,
+                team_id = 33,
+                team_name = "Liverpool",
+                throw_in = 18,
+                yellowcards = 3,
+                yellowredcards = 0
+            )
+        )
+    }
+
+    /**
+     * Создает mock составы команд
+     */
+    private fun createMockLineups(): List<Lineup> {
+        return listOf(
+            // Состав домашней команды
+            Lineup(
+                team_id = 40,
+                formation = "4-2-3-1",
+                formation_confirmed = 1,
+                players = listOf(
+                    createMockPlayer(401, "De Gea", "David", 1, "Goalkeeper"),
+                    createMockPlayer(402, "Wan-Bissaka", "Aaron", 29, "Defender"),
+                    createMockPlayer(403, "Varane", "Raphael", 19, "Defender"),
+                    createMockPlayer(404, "Martinez", "Lisandro", 6, "Defender"),
+                    createMockPlayer(405, "Shaw", "Luke", 23, "Defender"),
+                    createMockPlayer(406, "Casemiro", "Carlos", 18, "Midfielder"),
+                    createMockPlayer(407, "Eriksen", "Christian", 14, "Midfielder"),
+                    createMockPlayer(408, "Fernandes", "Bruno", 8, "Midfielder"),
+                    createMockPlayer(409, "Antony", "Matheus", 21, "Midfielder"),
+                    createMockPlayer(410, "Rashford", "Marcus", 10, "Forward"),
+                    createMockPlayer(411, "Martial", "Anthony", 9, "Forward")
+                )
+            ),
+            // Состав гостевой команды
+            Lineup(
+                team_id = 33,
+                formation = "4-3-3",
+                formation_confirmed = 1,
+                players = listOf(
+                    createMockPlayer(331, "Alisson", "Becker", 1, "Goalkeeper"),
+                    createMockPlayer(332, "Alexander-Arnold", "Trent", 66, "Defender"),
+                    createMockPlayer(333, "van Dijk", "Virgil", 4, "Defender"),
+                    createMockPlayer(334, "Konate", "Ibrahima", 5, "Defender"),
+                    createMockPlayer(335, "Robertson", "Andrew", 26, "Defender"),
+                    createMockPlayer(336, "Fabinho", "Tavares", 3, "Midfielder"),
+                    createMockPlayer(337, "Henderson", "Jordan", 14, "Midfielder"),
+                    createMockPlayer(338, "Thiago", "Alcantara", 6, "Midfielder"),
+                    createMockPlayer(339, "Salah", "Mohamed", 11, "Forward"),
+                    createMockPlayer(340, "Nunez", "Darwin", 27, "Forward"),
+                    createMockPlayer(341, "Diaz", "Luis", 23, "Forward")
+                )
+            )
+        )
+    }
+
+    /**
+     * Создает mock данные игрока для состава
+     */
+    private fun createMockPlayer(
+        playerId: Int,
+        lastname: String,
+        firstname: String,
+        number: Int,
+        position: String
+    ): com.example.livescore.data.remote.dto.matchdetails.Player {
+        return com.example.livescore.data.remote.dto.matchdetails.Player(
+            player_id = playerId,
+            age = 25,
+            birthday = "1998-01-01",
+            country = com.example.livescore.data.remote.dto.matchdetails.Country(
+                country_id = 42,
+                name = "England",
+                country_code = "GB-ENG",
+                continent = "Europe"
+            ),
+            firstname = firstname,
+            lastname = lastname,
+            height = 180,
+            weight = 75,
+            img = "https://cdn.sportdataapi.com/images/soccer/players/${playerId}.png",
+            detailed = com.example.livescore.data.remote.dto.matchdetails.Detailed(
+                position = position,
+                number = number,
+                order = number
             )
         )
     }

@@ -30,6 +30,8 @@ import com.example.livescore.domain.models.MatchDetailsModel
 import com.example.livescore.presentation.screens.matchdetails.components.TabScreenOne
 import com.example.livescore.presentation.screens.matchdetails.components.TabScreenThree
 import com.example.livescore.presentation.screens.matchdetails.components.TabScreenTwo
+import com.example.livescore.presentation.screens.matchdetails.components.MatchTimerWidget
+import com.example.livescore.presentation.screens.matchdetails.components.MatchTimelineChart
 import com.google.accompanist.pager.*
 import kotlinx.coroutines.launch
 
@@ -184,27 +186,11 @@ fun MatchDetailsScreen(
                                                 1.dp
                                             )
                                         ) {
-                                            Box(
-                                                modifier =
-                                                Modifier
-                                                    .border(
-                                                        width = 1.dp,
-                                                        color = colorResource(id = com.example.livescore.R.color.pink),
-                                                        shape = RoundedCornerShape(16.dp)
-                                                    )
-                                                    .padding(10.dp)
-                                                    .height(16.dp)
-
-                                            ) {
-                                                match.status?.let {
-                                                    Text(
-                                                        text = "FT",
-                                                        color = Color.White,
-                                                        textAlign = TextAlign.Center,
-                                                        style = MaterialTheme.typography.body2
-                                                    )
-                                                }
-                                            }
+                                            MatchTimerWidget(
+                                                minute = match.minute,
+                                                status = match.status,
+                                                statusCode = match.status_code
+                                            )
                                         }
                                     }
                                 }
@@ -249,6 +235,15 @@ fun MatchDetailsScreen(
                         }
                     }
                 }
+            }
+
+            // График активности матча
+            if (match.match_events != null && match.match_events.isNotEmpty()) {
+                MatchTimelineChart(
+                    events = match.match_events,
+                    homeTeamId = match.home_team?.team_id ?: 0,
+                    awayTeamId = match.away_team?.team_id ?: 0
+                )
             }
 
             TabScreen(

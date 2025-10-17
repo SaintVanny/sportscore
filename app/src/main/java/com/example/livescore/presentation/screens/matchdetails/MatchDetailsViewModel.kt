@@ -10,8 +10,11 @@ import com.example.livescore.domain.use_cases.GetOddsUseCase
 import com.example.livescore.util.Constants
 import com.example.livescore.util.Resource
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
@@ -23,31 +26,86 @@ class MatchDetailsViewModel @Inject constructor(
     private val _state = mutableStateOf(MatchDetailsState())
     val state: State<MatchDetailsState> = _state
 
-    // to call get match details
+    private var liveUpdateJob: Job? = null
+    private var currentMatchId: String? = null
 
     init {
         savedStateHandle.get<String>(Constants.PARAM_MATCH_ID)?.let { match ->
+            currentMatchId = match
             getMatchDetails(match)
         }
     }
 
+    /**
+     * Загружает детали матча по ID
+     * Автоматически запускает live-обновления для матчей в процессе
+     */
     private fun getMatchDetails(id: String) {
         getMatchDetailsUseCase(id).onEach { result ->
             when (result) {
                 is Resource.Success -> {
                     _state.value = MatchDetailsState(matchdetails = result.data)
-//
+
+                    // Запускаем live-обновления для матчей в процессе
+                    result.data?.let { match ->
+                        if (isMatchLive(match.status_code)) {
+                            startLiveUpdates(id)
+                        } else {
+                            stopLiveUpdates()
+                        }
+                    }
                 }
                 is Resource.Error -> {
                     _state.value = MatchDetailsState(
                         error = result.message ?: "An unexpected error occured"
                     )
+                    stopLiveUpdates()
                 }
                 is Resource.Loading -> {
                     _state.value = MatchDetailsState(isLoading = true)
                 }
             }
         }.launchIn(viewModelScope)
+    }
+
+    /**
+     * Запускает периодическое обновление данных матча
+     * Обновление происходит каждые 60 секунд для live-матчей
+     */
+    private fun startLiveUpdates(matchId: String) {
+        // Останавливаем предыдущие обновления, если они были
+        stopLiveUpdates()
+
+        liveUpdateJob = viewModelScope.launch {
+            while (true) {
+                delay(60000) // 60 секунд
+
+                // Проверяем, что матч все еще идет
+                val currentMatch = _state.value.matchdetails
+                if (currentMatch != null && isMatchLive(currentMatch.status_code)) {
+                    getMatchDetails(matchId)
+                } else {
+                    // Матч завершился, останавливаем обновления
+                    break
+                }
+            }
+        }
+    }
+
+    /**
+     * Останавливает live-обновления
+     */
+    private fun stopLiveUpdates() {
+        liveUpdateJob?.cancel()
+        liveUpdateJob = null
+    }
+
+    /**
+     * Проверяет, идет ли матч в данный момент
+     * status_code: 1 = первый тайм, 2 = второй тайм
+     */
+    private fun isMatchLive(statusCode: Int?): Boolean {
+        return statusCode == 1 || statusCode == 2
     }
 
     private fun getOdds(id: String) {
@@ -66,5 +124,13 @@ class MatchDetailsViewModel @Inject constructor(
                 }
             }
         }.launchIn(viewModelScope)
+    }
+
+    /**
+     * Очистка ресурсов при уничтожении ViewModel
+     */
+    override fun onCleared() {
+        super.onCleared()
+        stopLiveUpdates()
     }
 }

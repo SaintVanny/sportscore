@@ -8,7 +8,7 @@ import com.example.livescore.presentation.Screen
 import com.example.livescore.presentation.screens.matchdetails.MatchDetailsScreen
 import com.example.livescore.presentation.screens.general.MatchesScreen
 import com.example.livescore.presentation.screens.favourites.components.ScorersScreen
-import com.example.livescore.presentation.screens.match.components.StandingScreen
+import com.example.livescore.presentation.screens.standings.components.StandingScreen
 
 @Composable
 fun NavigationGraph(navController: NavHostController) {

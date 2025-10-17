@@ -89,12 +89,18 @@ fun TabScreenOne(tabName: String, match: List<MatchEvent>, one: Int, two: Int) {
                                         Spacer(modifier = Modifier.width(4.dp))
 
                                         Column(modifier = Modifier.align(Alignment.CenterVertically)) {
+                                            val goalType = when {
+                                                item.own_goal -> " (OG)"
+                                                item.penalty -> " (PEN)"
+                                                else -> ""
+                                            }
                                             Text(
-                                                    text = item.player_name + "(${item.result})",
+                                                    text = item.player_name + goalType + " (${item.result})",
                                                     fontWeight = FontWeight.Bold,
-                                                    fontSize = 14.sp
+                                                    fontSize = 14.sp,
+                                                    color = if (item.own_goal) Color.Red else Color.Black
                                             )
-                                            if (item.related_player_name != null) {
+                                            if (item.related_player_name != null && !item.penalty) {
                                                 Text(
                                                         text = "Assist by " + item.related_player_name,
                                                         color = Color.Gray,
@@ -226,6 +232,51 @@ fun TabScreenOne(tabName: String, match: List<MatchEvent>, one: Int, two: Int) {
                                     }
                                 }
 
+                                if (item.type == "redcard") {
+                                    Row(
+                                            modifier = Modifier.padding(
+                                                    start = 16.dp,
+                                                    top = 8.dp,
+                                                    bottom = 8.dp
+                                            )
+                                    ) {
+                                        Text(
+                                                text = item.minute.toString(),
+                                                fontWeight = FontWeight.Bold,
+                                                modifier = Modifier.align(Alignment.CenterVertically),
+                                                fontSize = 15.sp
+                                        )
+
+                                        Spacer(modifier = Modifier.width(18.dp))
+
+                                        Card(
+                                                modifier = Modifier
+                                                        .align(Alignment.CenterVertically)
+                                                        .height(16.dp)
+                                                        .width(12.dp)
+                                                        .background(
+                                                                Color.Red
+                                                        )
+                                        ) {
+                                            Box(
+                                                    modifier = Modifier
+                                                            .fillMaxSize()
+                                                            .background(Color.Red)
+                                            )
+                                        }
+
+                                        Spacer(modifier = Modifier.width(20.dp))
+
+                                        Text(
+                                                text = item.player_name,
+                                                fontSize = 14.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                color = Color.Red,
+                                                modifier = Modifier.align(CenterVertically)
+                                        )
+                                    }
+                                }
+
                                 if (item.type == "injury") {
                                     Row(
                                             modifier = Modifier.padding(
@@ -315,12 +366,18 @@ fun TabScreenOne(tabName: String, match: List<MatchEvent>, one: Int, two: Int) {
                                     Row(modifier = Modifier.padding(end = 16.dp, top = 8.dp)) {
 
                                         Column(modifier = Modifier.align(Alignment.CenterVertically)) {
+                                            val goalType = when {
+                                                item.own_goal -> " (OG)"
+                                                item.penalty -> " (PEN)"
+                                                else -> ""
+                                            }
                                             Text(
-                                                    text = item.player_name + "(${item.result})",
+                                                    text = item.player_name + goalType + " (${item.result})",
                                                     fontWeight = FontWeight.Bold,
-                                                    fontSize = 14.sp
+                                                    fontSize = 14.sp,
+                                                    color = if (item.own_goal) Color.Red else Color.Black
                                             )
-                                            if (item.related_player_name != null) {
+                                            if (item.related_player_name != null && !item.penalty) {
                                                 Text(
                                                         text = "Assist by " + item.related_player_name,
                                                         color = Color.Gray,
@@ -463,6 +520,50 @@ fun TabScreenOne(tabName: String, match: List<MatchEvent>, one: Int, two: Int) {
                                                     modifier = Modifier
                                                             .fillMaxSize()
                                                             .background(Color.Yellow)
+                                            )
+                                        }
+
+                                        Spacer(modifier = Modifier.width(18.dp))
+
+                                        Text(
+                                                text = item.minute.toString(),
+                                                fontWeight = FontWeight.Bold,
+                                                modifier = Modifier.align(Alignment.CenterVertically),
+                                                fontSize = 15.sp
+                                        )
+                                    }
+                                }
+                                if (item.type == "redcard") {
+                                    Row(
+                                            modifier = Modifier.padding(
+                                                    end = 16.dp,
+                                                    top = 8.dp,
+                                                    bottom = 8.dp
+                                            )
+                                    ) {
+                                        Text(
+                                                text = item.player_name,
+                                                fontSize = 14.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                color = Color.Red,
+                                                modifier = Modifier.align(CenterVertically)
+                                        )
+
+                                        Spacer(modifier = Modifier.width(20.dp))
+
+                                        Card(
+                                                modifier = Modifier
+                                                        .align(Alignment.CenterVertically)
+                                                        .height(16.dp)
+                                                        .width(12.dp)
+                                                        .background(
+                                                                Color.Red
+                                                        )
+                                        ) {
+                                            Box(
+                                                    modifier = Modifier
+                                                            .fillMaxSize()
+                                                            .background(Color.Red)
                                             )
                                         }
 
@@ -707,6 +808,14 @@ fun TabScreenThree(tabName: String, stata: MatchDetailsModel) {
                         .verticalScroll(rememberScrollState())
 
         ) {
+            // Владение мячом - самый важный показатель
+            if (stata.match_statistics.size >= 2) {
+                BallPossessionBar(
+                    homePossession = stata.match_statistics[0].possessionpercent,
+                    awayPossession = stata.match_statistics[1].possessionpercent
+                )
+            }
+            Spacer(modifier = Modifier.height(8.dp))
             PokemonBaseStats(pokemonInfo = stata)
             Spacer(modifier = Modifier.height(8.dp))
             AttacksAnimation(pokemonInfo = stata)
