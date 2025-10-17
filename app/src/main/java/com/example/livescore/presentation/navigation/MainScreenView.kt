@@ -27,7 +27,6 @@ fun MainScreenView() {
 fun BottomNavigation(navController: NavController) {
     val items = listOf(
         BottomNavItem.General,
-        BottomNavItem.Match,
         BottomNavItem.Favourites
     )
     BottomNavigation(
