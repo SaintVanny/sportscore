@@ -114,14 +114,30 @@ fun UpcomingMatchesItem(match: DataModel, onItemClicked: (match: DataModel) -> U
     }
 }
 
+/**
+ * Парсинг даты из ISO 8601 формата (API-Football v3)
+ * Пример входного формата: "2025-10-18T13:30:00+00:00"
+ */
 fun getMatchDayAndMonth(date: String): String? {
-    val parser = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ENGLISH)
-    val formatter = SimpleDateFormat("d MMM", Locale.ENGLISH)
-    return date.let { it -> parser.parse(it)?.let { formatter.format(it) } }
+    return try {
+        val parser = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX", Locale.ENGLISH)
+        val formatter = SimpleDateFormat("d MMM", Locale.ENGLISH)
+        parser.parse(date)?.let { formatter.format(it) }
+    } catch (e: Exception) {
+        null
+    }
 }
 
+/**
+ * Парсинг времени из ISO 8601 формата (API-Football v3)
+ * Пример входного формата: "2025-10-18T13:30:00+00:00"
+ */
 fun getMatchTime(date: String): String? {
-    val parser = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ENGLISH)
-    val formatter = SimpleDateFormat("hh:mm a", Locale.ENGLISH)
-    return date.let { it -> parser.parse(it)?.let { formatter.format(it) } }
+    return try {
+        val parser = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX", Locale.ENGLISH)
+        val formatter = SimpleDateFormat("hh:mm a", Locale.ENGLISH)
+        parser.parse(date)?.let { formatter.format(it) }
+    } catch (e: Exception) {
+        null
+    }
 }

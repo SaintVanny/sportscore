@@ -12,7 +12,12 @@ object Constants {
     const val API_KEY_TWO = "5854abc0-36b8-11ed-b9f8-af3e9ecb0bee"
 
     /** Флаг для использования mock данных вместо реального API (при недоступности сервера) */
-    const val USE_MOCK_DATA = true
+const val USE_MOCK_DATA = false
+
+    // === API-Football v3 Configuration ===
+    const val API_FOOTBALL_BASE_URL = "https://v3.football.api-sports.io/"
+    const val API_FOOTBALL_KEY = "10be7a1b020acae1b354c5b3a895b8a2"
+    const val API_FOOTBALL_HEADER_KEY = "x-apisports-key"
 
     const val GET_MATCHES = "api/v1/soccer/matches"
 

@@ -19,6 +19,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import javax.inject.Named
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
@@ -58,12 +59,14 @@ object AppModule {
     @Singleton
     fun provideLIvescoreRepository(
         livescoreApi: LivescoreApi,
-        livescoreDatabase: LivescoreDatabase
+        livescoreDatabase: LivescoreDatabase,
+        apiFootballApi: com.example.livescore.data.remote.api.ApiFootballApi
     ): MatchesRepository {
         return MatchesRepositoryImpl(
             livescoreApi = livescoreApi,
             matchesDao = livescoreDatabase.MatchesDao(),
-            matchDetailsDao = livescoreDatabase.MatchDetailsDao()
+            matchDetailsDao = livescoreDatabase.MatchDetailsDao(),
+            apiFootballApi = apiFootballApi
         )
     }
 
@@ -96,6 +99,51 @@ object AppModule {
             .writeTimeout(15, TimeUnit.SECONDS)
             .readTimeout(15, TimeUnit.SECONDS)
         return okHttpClient.build()
+    }
+
+    // === API-Football v3 Configuration ===
+
+    /**
+     * Предоставить ApiFootballInterceptor для добавления x-apisports-key заголовка
+     */
+    @Provides
+    @Singleton
+    fun provideApiFootballInterceptor(): com.example.livescore.data.remote.interceptors.ApiFootballInterceptor {
+        return com.example.livescore.data.remote.interceptors.ApiFootballInterceptor()
+    }
+
+    /**
+     * Предоставить OkHttpClient для API-Football с interceptor
+     */
+    @Provides
+    @Singleton
+    @Named("ApiFootballClient")
+    fun provideApiFootballOkHttpClient(
+        httpLoggingInterceptor: HttpLoggingInterceptor,
+        apiFootballInterceptor: com.example.livescore.data.remote.interceptors.ApiFootballInterceptor
+    ): OkHttpClient {
+        return OkHttpClient.Builder()
+            .addInterceptor(httpLoggingInterceptor)
+            .addInterceptor(apiFootballInterceptor) // Добавляем interceptor для API-key
+            .callTimeout(15, TimeUnit.SECONDS)
+            .connectTimeout(15, TimeUnit.SECONDS)
+            .writeTimeout(15, TimeUnit.SECONDS)
+            .readTimeout(15, TimeUnit.SECONDS)
+            .build()
+    }
+
+    /**
+     * Предоставить ApiFootballApi для работы с API-Football v3
+     */
+    @Provides
+    @Singleton
+    fun provideApiFootballApi(@Named("ApiFootballClient") okHttpClient: OkHttpClient): com.example.livescore.data.remote.api.ApiFootballApi {
+        return Retrofit.Builder()
+            .baseUrl(Constants.API_FOOTBALL_BASE_URL)
+            .addConverterFactory(GsonConverterFactory.create())
+            .client(okHttpClient)
+            .build()
+            .create(com.example.livescore.data.remote.api.ApiFootballApi::class.java)
     }
 
     // === Favourites DAO providers ===

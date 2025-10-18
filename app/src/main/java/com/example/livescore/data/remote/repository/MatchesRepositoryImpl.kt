@@ -6,6 +6,7 @@ import com.example.livescore.data.remote.api.LivescoreApi
 import com.example.livescore.data.remote.MockDataSource
 import com.example.livescore.data.remote.mappers.toDomain
 import com.example.livescore.data.remote.mappers.toEntity
+import com.example.livescore.data.remote.mappers.toDataModel
 import com.example.livescore.domain.models.*
 import com.example.livescore.domain.repository.MatchesRepository
 import com.example.livescore.util.Constants
@@ -18,7 +19,8 @@ import java.io.IOException
 class MatchesRepositoryImpl(
     private val livescoreApi: LivescoreApi,
     private val matchesDao: MatchesDao,
-    private val matchDetailsDao: MatchDetailsDao
+    private val matchDetailsDao: MatchDetailsDao,
+    private val apiFootballApi: com.example.livescore.data.remote.api.ApiFootballApi
 ) : MatchesRepository {
     override fun getMatches(): Flow<Resource<List<DataModel>>> = flow {
         emit(Resource.Loading())
@@ -27,17 +29,43 @@ class MatchesRepositoryImpl(
         emit(Resource.Loading(data = getMatchesFromDb))
 
         try {
-            // Используем mock данные если API недоступен
-            val apiResponse = if (Constants.USE_MOCK_DATA) {
-                MockDataSource.getMockMatches()
-            } else {
-                livescoreApi.getMatches()
+            if (Constants.USE_MOCK_DATA) {
+                // Используем mock данные если флаг включён
+                val apiResponse = MockDataSource.getMockMatches()
+                val allMatches = apiResponse.data.map { it.toEntity() }
+                emit(Resource.Success(allMatches))
+                return@flow
             }
-//            matchesDao.deleteMatches()
-//            matchesDao.insertMatches(apiResponse.data.map { it.toEntity() })
-            val allMatches = apiResponse.data.map { it.toEntity() }
+
+            // === Используем API-Football v3 ===
+
+            // 1. Получаем live матчи
+            val liveFixtures = apiFootballApi.getLiveFixtures()
+
+            // 2. Получаем upcoming матчи на сегодня
+            val todayDate = getTodayDate()
+            val todayFixtures = apiFootballApi.getFixturesByDate(todayDate)
+
+            // 3. Получаем upcoming матчи на завтра
+            val tomorrowDate = getTomorrowDate()
+            val tomorrowFixtures = apiFootballApi.getFixturesByDate(tomorrowDate)
+
+            // 4. Объединяем все матчи
+            val allFixtures = buildList {
+                addAll(liveFixtures.response)
+                addAll(todayFixtures.response)
+                addAll(tomorrowFixtures.response)
+            }
+
+            // 5. Конвертируем в DataModel через мапперы
+            val allMatches = allFixtures.map { fixtureResponse ->
+                fixtureResponse.toDataModel()
+            }
+
+            // 6. Возвращаем результат
             emit(Resource.Success(allMatches))
             return@flow
+
         } catch (exception: IOException) {
             emit(
                 Resource.Error(
@@ -55,7 +83,31 @@ class MatchesRepositoryImpl(
                 )
             )
             return@flow
+        } catch (exception: Exception) {
+            emit(
+                Resource.Error(
+                    message = "Error: ${exception.message}",
+                    data = getMatchesFromDb
+                )
+            )
+            return@flow
         }
+    }
+
+    /**
+     * Получить текущую дату в формате YYYY-MM-DD
+     */
+    private fun getTodayDate(): String {
+        val formatter = java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd")
+        return java.time.LocalDate.now().format(formatter)
+    }
+
+    /**
+     * Получить завтрашнюю дату в формате YYYY-MM-DD
+     */
+    private fun getTomorrowDate(): String {
+        val formatter = java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd")
+        return java.time.LocalDate.now().plusDays(1).format(formatter)
     }
 
     override fun getStandings(): Flow<Resource<List<StandingsModel>>> = flow {
