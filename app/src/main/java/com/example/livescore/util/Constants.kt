@@ -48,9 +48,9 @@ const val USE_MOCK_DATA = false
     /** Список фильтров видов спорта для UI с привязкой к SportType */
     val FILTER_CONTENT_LIST = listOf(
         FilterContent(R.drawable.football, Color.White, R.color.pink, "Soccer", SportType.SOCCER),
-        FilterContent(R.drawable.tennis, Black, R.color.white, "Tennis", SportType.TENNIS),
+        FilterContent(R.drawable.tennis, Black, R.color.white, "MMA", SportType.MMA), // todo 
         FilterContent(R.drawable.test, Black, R.color.white, "Basketball", SportType.BASKETBALL),
         FilterContent(R.drawable.hockey, Black, R.color.white, "Hockey", SportType.HOCKEY),
-        FilterContent(R.drawable.golf, Black, R.color.white, "Golf", SportType.GOLF)
+        FilterContent(R.drawable.golf, Black, R.color.white, "Volleyball", SportType.VOLLEYBALL) //todo 
     )
 }

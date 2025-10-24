@@ -22,10 +22,10 @@ object MockSportsData {
     fun generateMockMatches(sportType: SportType): List<DataModel> {
         return when (sportType) {
             SportType.SOCCER -> generateSoccerMatches()
-            SportType.TENNIS -> generateTennisMatches()
+            SportType.MMA -> generateMmaMatches()
             SportType.BASKETBALL -> generateBasketballMatches()
             SportType.HOCKEY -> generateHockeyMatches()
-            SportType.GOLF -> generateGolfMatches()
+            SportType.VOLLEYBALL -> generateVolleyballMatches()
         }
     }
 
@@ -57,24 +57,24 @@ object MockSportsData {
     }
 
     /**
-     * Генерирует моковые теннисные матчи
-     * Для тенниса scores представляют сеты/геймы
+     * Генерирует моковые MMA бои
+     * Для MMA scores представляют раунды/победы
      */
-    private fun generateTennisMatches(): List<DataModel> {
+    private fun generateMmaMatches(): List<DataModel> {
         return listOf(
             createMockMatch(
                 matchId = 2001,
-                homeTeam = "Rafael Nadal",
-                awayTeam = "Novak Djokovic",
-                homeScore = 6,
-                awayScore = 4,
+                homeTeam = "Khabib Nurmagomedov",
+                awayTeam = "Conor McGregor",
+                homeScore = 2,
+                awayScore = 0,
                 status = "Live",
-                minute = "Set 2"
+                minute = "Round 3"
             ),
             createMockMatch(
                 matchId = 2002,
-                homeTeam = "Carlos Alcaraz",
-                awayTeam = "Daniil Medvedev",
+                homeTeam = "Jon Jones",
+                awayTeam = "Francis Ngannou",
                 homeScore = 0,
                 awayScore = 0,
                 status = "Upcoming",
@@ -82,12 +82,12 @@ object MockSportsData {
             ),
             createMockMatch(
                 matchId = 2003,
-                homeTeam = "Iga Swiatek",
-                awayTeam = "Aryna Sabalenka",
-                homeScore = 7,
-                awayScore = 6,
+                homeTeam = "Israel Adesanya",
+                awayTeam = "Alex Pereira",
+                homeScore = 1,
+                awayScore = 2,
                 status = "Live",
-                minute = "Set 3"
+                minute = "Round 4"
             )
         )
     }
@@ -165,24 +165,24 @@ object MockSportsData {
     }
 
     /**
-     * Генерирует моковые гольф матчи
-     * Для гольфа scores отрицательные (под паром) или положительные (над паром)
+     * Генерирует моковые волейбольные матчи
+     * Для волейбола scores представляют выигранные сеты (обычно до 3 или 5 сетов)
      */
-    private fun generateGolfMatches(): List<DataModel> {
+    private fun generateVolleyballMatches(): List<DataModel> {
         return listOf(
             createMockMatch(
                 matchId = 5001,
-                homeTeam = "Tiger Woods",
-                awayTeam = "Rory McIlroy",
-                homeScore = -5,
-                awayScore = -3,
+                homeTeam = "Brazil",
+                awayTeam = "Poland",
+                homeScore = 2,
+                awayScore = 1,
                 status = "Live",
-                minute = "Hole 14"
+                minute = "Set 4"
             ),
             createMockMatch(
                 matchId = 5002,
-                homeTeam = "Jordan Spieth",
-                awayTeam = "Jon Rahm",
+                homeTeam = "USA",
+                awayTeam = "Italy",
                 homeScore = 0,
                 awayScore = 0,
                 status = "Upcoming",
@@ -190,12 +190,12 @@ object MockSportsData {
             ),
             createMockMatch(
                 matchId = 5003,
-                homeTeam = "Brooks Koepka",
-                awayTeam = "Dustin Johnson",
-                homeScore = -2,
-                awayScore = 1,
+                homeTeam = "Russia",
+                awayTeam = "Serbia",
+                homeScore = 1,
+                awayScore = 2,
                 status = "Live",
-                minute = "Hole 16"
+                minute = "Set 4"
             )
         )
     }

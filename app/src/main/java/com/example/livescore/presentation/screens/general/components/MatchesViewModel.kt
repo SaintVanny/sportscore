@@ -198,7 +198,7 @@ class MatchesViewModel @Inject constructor(
      * В будущем, когда появятся реальные API для других видов спорта,
      * достаточно будет создать соответствующие UseCases и вызвать их здесь
      *
-     * @param sportType - тип спорта (Tennis, Basketball, Hockey, Golf)
+     * @param sportType - тип спорта (MMA, Golf, Volleyball)
      */
     private fun loadMockMatches(sportType: SportType) {
         // Симулируем loading state для плавного UX
