@@ -21,7 +21,8 @@ class MatchesRepositoryImpl(
     private val matchesDao: MatchesDao,
     private val matchDetailsDao: MatchDetailsDao,
     private val apiFootballApi: com.example.livescore.data.remote.api.ApiFootballApi,
-    private val apiBasketballApi: com.example.livescore.data.remote.api.ApiBasketballApi
+    private val apiBasketballApi: com.example.livescore.data.remote.api.ApiBasketballApi,
+    private val apiHockeyApi: com.example.livescore.data.remote.api.ApiHockeyApi
 ) : MatchesRepository {
     override fun getMatches(): Flow<Resource<List<DataModel>>> = flow {
         emit(Resource.Loading())
@@ -128,6 +129,64 @@ class MatchesRepositoryImpl(
             // 2. Получаем игры на завтра
             val tomorrowDate = getTomorrowDate()
             val tomorrowGames = apiBasketballApi.getGamesByDate(tomorrowDate)
+
+            // 3. Объединяем все игры
+            val allGames = buildList {
+                addAll(todayGames.response)
+                addAll(tomorrowGames.response)
+            }
+
+            // 4. Конвертируем в DataModel через мапперы
+            val matches = allGames.map { gameResponse ->
+                gameResponse.toDataModel()
+            }
+
+            // 5. Возвращаем результат
+            emit(Resource.Success(matches))
+            return@flow
+
+        } catch (exception: IOException) {
+            emit(
+                Resource.Error(
+                    message = "Connection Lost"
+                )
+            )
+            return@flow
+        } catch (exception: HttpException) {
+            exception.response()?.errorBody()?.close()
+            emit(
+                Resource.Error(
+                    message = exception.message()
+                )
+            )
+            return@flow
+        } catch (exception: Exception) {
+            emit(
+                Resource.Error(
+                    message = "Error: ${exception.message}"
+                )
+            )
+            return@flow
+        }
+    }
+
+    /**
+     * Получить Hockey матчи через API-Hockey v1
+     *
+     * Загружает матчи на сегодня и завтра, объединяет их и конвертирует в DataModel
+     * Обрабатывает ошибки сети и HTTP exceptions
+     */
+    override fun getHockeyMatches(): Flow<Resource<List<DataModel>>> = flow {
+        emit(Resource.Loading())
+
+        try {
+            // 1. Получаем игры на сегодня
+            val todayDate = getTodayDate()
+            val todayGames = apiHockeyApi.getGamesByDate(todayDate)
+
+            // 2. Получаем игры на завтра
+            val tomorrowDate = getTomorrowDate()
+            val tomorrowGames = apiHockeyApi.getGamesByDate(tomorrowDate)
 
             // 3. Объединяем все игры
             val allGames = buildList {

@@ -61,14 +61,16 @@ object AppModule {
         livescoreApi: LivescoreApi,
         livescoreDatabase: LivescoreDatabase,
         apiFootballApi: com.example.livescore.data.remote.api.ApiFootballApi,
-        apiBasketballApi: com.example.livescore.data.remote.api.ApiBasketballApi
+        apiBasketballApi: com.example.livescore.data.remote.api.ApiBasketballApi,
+        apiHockeyApi: com.example.livescore.data.remote.api.ApiHockeyApi
     ): MatchesRepository {
         return MatchesRepositoryImpl(
             livescoreApi = livescoreApi,
             matchesDao = livescoreDatabase.MatchesDao(),
             matchDetailsDao = livescoreDatabase.MatchDetailsDao(),
             apiFootballApi = apiFootballApi,
-            apiBasketballApi = apiBasketballApi
+            apiBasketballApi = apiBasketballApi,
+            apiHockeyApi = apiHockeyApi
         )
     }
 
@@ -191,6 +193,51 @@ object AppModule {
             .client(okHttpClient)
             .build()
             .create(com.example.livescore.data.remote.api.ApiBasketballApi::class.java)
+    }
+
+    // === API-Hockey v1 Configuration ===
+
+    /**
+     * Предоставить ApiHockeyInterceptor для добавления x-apisports-key заголовка
+     */
+    @Provides
+    @Singleton
+    fun provideApiHockeyInterceptor(): com.example.livescore.data.remote.interceptors.ApiHockeyInterceptor {
+        return com.example.livescore.data.remote.interceptors.ApiHockeyInterceptor()
+    }
+
+    /**
+     * Предоставить OkHttpClient для API-Hockey с interceptor
+     */
+    @Provides
+    @Singleton
+    @Named("ApiHockeyClient")
+    fun provideApiHockeyOkHttpClient(
+        httpLoggingInterceptor: HttpLoggingInterceptor,
+        apiHockeyInterceptor: com.example.livescore.data.remote.interceptors.ApiHockeyInterceptor
+    ): OkHttpClient {
+        return OkHttpClient.Builder()
+            .addInterceptor(httpLoggingInterceptor)
+            .addInterceptor(apiHockeyInterceptor) // Добавляем interceptor для API-key
+            .callTimeout(15, TimeUnit.SECONDS)
+            .connectTimeout(15, TimeUnit.SECONDS)
+            .writeTimeout(15, TimeUnit.SECONDS)
+            .readTimeout(15, TimeUnit.SECONDS)
+            .build()
+    }
+
+    /**
+     * Предоставить ApiHockeyApi для работы с API-Hockey v1
+     */
+    @Provides
+    @Singleton
+    fun provideApiHockeyApi(@Named("ApiHockeyClient") okHttpClient: OkHttpClient): com.example.livescore.data.remote.api.ApiHockeyApi {
+        return Retrofit.Builder()
+            .baseUrl(Constants.API_HOCKEY_BASE_URL)
+            .addConverterFactory(GsonConverterFactory.create())
+            .client(okHttpClient)
+            .build()
+            .create(com.example.livescore.data.remote.api.ApiHockeyApi::class.java)
     }
 
     // === Favourites DAO providers ===

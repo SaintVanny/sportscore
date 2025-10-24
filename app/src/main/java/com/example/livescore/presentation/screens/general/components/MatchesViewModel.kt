@@ -20,6 +20,7 @@ import javax.inject.Inject
  * Управляет загрузкой данных матчей для различных видов спорта:
  * - Soccer: реальные данные через API (GetMatchesUseCase)
  * - Basketball: реальные данные через API (MatchesRepository.getBasketballMatches)
+ * - Hockey: реальные данные через API (MatchesRepository.getHockeyMatches)
  * - Остальные виды спорта: моковые данные (MockSportsData)
  */
 @HiltViewModel
@@ -57,6 +58,7 @@ class MatchesViewModel @Inject constructor(
      *
      * Soccer - через реальный API (API-Football)
      * Basketball - через реальный API (API-Basketball)
+     * Hockey - через реальный API (API-Hockey)
      * Остальные - через моковые данные
      *
      * @param sportType - вид спорта для загрузки
@@ -70,6 +72,10 @@ class MatchesViewModel @Inject constructor(
             SportType.BASKETBALL -> {
                 // Загрузка реальных данных Basketball через API
                 loadBasketballMatches(sportType)
+            }
+            SportType.HOCKEY -> {
+                // Загрузка реальных данных Hockey через API
+                loadHockeyMatches(sportType)
             }
             else -> {
                 // Загрузка моковых данных для других видов спорта
@@ -149,7 +155,42 @@ class MatchesViewModel @Inject constructor(
     }
 
     /**
-     * Загрузка моковых данных для не-Soccer/Basketball видов спорта
+     * Загрузка реальных данных Hockey через API
+     *
+     * Использует repository.getHockeyMatches() для получения данных
+     * из API-Hockey v1 с полным циклом состояний (Loading -> Success/Error)
+     *
+     * @param sportType - тип спорта (HOCKEY)
+     */
+    private fun loadHockeyMatches(sportType: SportType) {
+        repository.getHockeyMatches().onEach { result ->
+            when (result) {
+                is Resource.Success -> {
+                    _state.value = MatchesListState(
+                        matches = result.data ?: emptyList(),
+                        selectedSport = sportType,
+                        isLoading = false
+                    )
+                }
+                is Resource.Error -> {
+                    _state.value = MatchesListState(
+                        error = result.message ?: "An unexpected error occurred",
+                        selectedSport = sportType,
+                        isLoading = false
+                    )
+                }
+                is Resource.Loading -> {
+                    _state.value = MatchesListState(
+                        isLoading = true,
+                        selectedSport = sportType
+                    )
+                }
+            }
+        }.launchIn(viewModelScope)
+    }
+
+    /**
+     * Загрузка моковых данных для не-Soccer/Basketball/Hockey видов спорта
      *
      * Симулирует loading state для реалистичности UX,
      * затем сразу устанавливает моковые данные из MockSportsData
