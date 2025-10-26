@@ -19,6 +19,6 @@ enum class SportType(val displayName: String) {
     /** Хоккей - реальные данные через API-Hockey v1 */
     HOCKEY("Hockey"),
 
-    /** Волейбол - моковые данные */
+    /** Волейбол - реальные данные через API-Volleyball v1.0.1 */
     VOLLEYBALL("Volleyball")
 }

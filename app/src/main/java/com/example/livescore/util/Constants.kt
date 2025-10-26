@@ -29,6 +29,16 @@ const val USE_MOCK_DATA = false
     const val API_HOCKEY_KEY = "10be7a1b020acae1b354c5b3a895b8a2" // Используем тот же ключ API-Sports
     const val API_HOCKEY_HEADER_KEY = "x-apisports-key"
 
+    // === API-MMA v1.4.7 Configuration ===
+    const val API_MMA_BASE_URL = "https://v1.mma.api-sports.io/"
+    const val API_MMA_KEY = "10be7a1b020acae1b354c5b3a895b8a2" // Используем тот же ключ API-Sports
+    const val API_MMA_HEADER_KEY = "x-apisports-key"
+
+    // === API-Volleyball v1.0.1 Configuration ===
+    const val API_VOLLEYBALL_BASE_URL = "https://v1.volleyball.api-sports.io/"
+    const val API_VOLLEYBALL_KEY = "10be7a1b020acae1b354c5b3a895b8a2" // Используем тот же ключ API-Sports
+    const val API_VOLLEYBALL_HEADER_KEY = "x-apisports-key"
+
     const val GET_MATCHES = "api/v1/soccer/matches"
 
     const val PL_ID_MATCHES = "1980"

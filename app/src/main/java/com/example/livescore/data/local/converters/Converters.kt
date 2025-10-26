@@ -2,12 +2,16 @@ package com.example.livescore.data.local.converters
 
 import androidx.room.ProvidedTypeConverter
 import androidx.room.TypeConverter
-import com.example.livescore.data.remote.dto.*
 import com.example.livescore.data.remote.dto.matchdetails.Lineup
 import com.example.livescore.data.remote.dto.matchdetails.MatchEvent
 import com.example.livescore.data.remote.dto.matchdetails.MatchStatistic
 import com.example.livescore.data.remote.dto.matchdetails.Stats
-import com.example.livescore.data.remote.dto.matches.*
+import com.example.livescore.data.remote.dto.matches.AwayTeam
+import com.example.livescore.data.remote.dto.matches.Group
+import com.example.livescore.data.remote.dto.matches.HomeTeam
+import com.example.livescore.data.remote.dto.matches.Round
+import com.example.livescore.data.remote.dto.matches.Stage
+import com.example.livescore.data.remote.dto.matches.Venue
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 

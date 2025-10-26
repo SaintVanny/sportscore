@@ -21,7 +21,8 @@ import javax.inject.Inject
  * - Soccer: реальные данные через API (GetMatchesUseCase)
  * - Basketball: реальные данные через API (MatchesRepository.getBasketballMatches)
  * - Hockey: реальные данные через API (MatchesRepository.getHockeyMatches)
- * - Остальные виды спорта: моковые данные (MockSportsData)
+ * - MMA: реальные данные через API (MatchesRepository.getMmaMatches)
+ * - Volleyball: реальные данные через API (MatchesRepository.getVolleyballMatches)
  */
 @HiltViewModel
 class MatchesViewModel @Inject constructor(
@@ -190,32 +191,38 @@ class MatchesViewModel @Inject constructor(
     }
 
     /**
-     * Загрузка моковых данных для не-Soccer/Basketball/Hockey видов спорта
+     * Загрузка реальных данных Volleyball через API
      *
-     * Симулирует loading state для реалистичности UX,
-     * затем сразу устанавливает моковые данные из MockSportsData
+     * Использует repository.getVolleyballMatches() для получения данных
+     * из API-Volleyball v1.0.1 с полным циклом состояний (Loading -> Success/Error)
      *
-     * В будущем, когда появятся реальные API для других видов спорта,
-     * достаточно будет создать соответствующие UseCases и вызвать их здесь
-     *
-     * @param sportType - тип спорта (MMA, Golf, Volleyball)
+     * @param sportType - тип спорта (VOLLEYBALL)
      */
-    private fun loadMockMatches(sportType: SportType) {
-        // Симулируем loading state для плавного UX
-        _state.value = MatchesListState(
-            isLoading = true,
-            selectedSport = sportType
-        )
-
-        // Генерируем моковые данные для выбранного вида спорта
-        // В реальном приложении здесь был бы async API call
-        val mockMatches = MockSportsData.generateMockMatches(sportType)
-
-        _state.value = MatchesListState(
-            matches = mockMatches,
-            selectedSport = sportType,
-            isLoading = false
-        )
+    private fun loadVolleyballMatches(sportType: SportType) {
+        repository.getVolleyballMatches().onEach { result ->
+            when (result) {
+                is Resource.Success -> {
+                    _state.value = MatchesListState(
+                        matches = result.data ?: emptyList(),
+                        selectedSport = sportType,
+                        isLoading = false
+                    )
+                }
+                is Resource.Error -> {
+                    _state.value = MatchesListState(
+                        error = result.message ?: "An unexpected error occurred",
+                        selectedSport = sportType,
+                        isLoading = false
+                    )
+                }
+                is Resource.Loading -> {
+                    _state.value = MatchesListState(
+                        isLoading = true,
+                        selectedSport = sportType
+                    )
+                }
+            }
+        }.launchIn(viewModelScope)
     }
 
     /**
