@@ -22,7 +22,9 @@ class MatchesRepositoryImpl(
     private val matchDetailsDao: MatchDetailsDao,
     private val apiFootballApi: com.example.livescore.data.remote.api.ApiFootballApi,
     private val apiBasketballApi: com.example.livescore.data.remote.api.ApiBasketballApi,
-    private val apiHockeyApi: com.example.livescore.data.remote.api.ApiHockeyApi
+    private val apiHockeyApi: com.example.livescore.data.remote.api.ApiHockeyApi,
+    private val apiMmaApi: com.example.livescore.data.remote.api.ApiMmaApi,
+    private val apiVolleyballApi: com.example.livescore.data.remote.api.ApiVolleyballApi
 ) : MatchesRepository {
     override fun getMatches(): Flow<Resource<List<DataModel>>> = flow {
         emit(Resource.Loading())
@@ -226,6 +228,118 @@ class MatchesRepositoryImpl(
             )
             return@flow
         }
+    }
+
+    /**
+     * Получить MMA бои через API-MMA v1.4.7
+     *
+     * Загружает бои на сегодня, завтра и послезавтра (т.к. MMA мероприятия редкие),
+     * объединяет их и конвертирует в DataModel
+     * Обрабатывает ошибки сети и HTTP exceptions
+     */
+    override fun getMmaMatches(): Flow<Resource<List<DataModel>>> = flow {
+        emit(Resource.Loading())
+
+        try {
+            // 1. Получаем бои на сегодня
+            val todayDate = getTodayDate()
+            val todayFights = apiMmaApi.getFightsByDate(todayDate)
+
+            // Проверяем на ошибки API (errors != null и не пустой массив)
+            if (hasApiErrors(todayFights.errors)) {
+                emit(Resource.Error(message = "MMA API Error: ${formatApiError(todayFights.errors)}"))
+                return@flow
+            }
+
+            // 2. Получаем бои на завтра
+            val tomorrowDate = getTomorrowDate()
+            val tomorrowFights = apiMmaApi.getFightsByDate(tomorrowDate)
+
+            if (hasApiErrors(tomorrowFights.errors)) {
+                emit(Resource.Error(message = "MMA API Error: ${formatApiError(tomorrowFights.errors)}"))
+                return@flow
+            }
+
+            // 3. Получаем бои на послезавтра (MMA мероприятия редкие, нужно больше дат)
+            val dayAfterTomorrowDate = getDayAfterTomorrowDate()
+            val dayAfterTomorrowFights = apiMmaApi.getFightsByDate(dayAfterTomorrowDate)
+
+            if (hasApiErrors(dayAfterTomorrowFights.errors)) {
+                emit(Resource.Error(message = "MMA API Error: ${formatApiError(dayAfterTomorrowFights.errors)}"))
+                return@flow
+            }
+
+            // 4. Объединяем все бои
+            val allFights = buildList {
+                addAll(todayFights.response)
+                addAll(tomorrowFights.response)
+                addAll(dayAfterTomorrowFights.response)
+            }
+
+            // 5. Конвертируем в DataModel через мапперы
+            val matches = allFights.map { fightResponse ->
+                fightResponse.toDataModel()
+            }
+
+            // 6. Возвращаем результат
+            emit(Resource.Success(matches))
+            return@flow
+
+        } catch (exception: IOException) {
+            emit(
+                Resource.Error(
+                    message = "Connection Lost"
+                )
+            )
+            return@flow
+        } catch (exception: HttpException) {
+            exception.response()?.errorBody()?.close()
+            emit(
+                Resource.Error(
+                    message = exception.message()
+                )
+            )
+            return@flow
+        } catch (exception: Exception) {
+            emit(
+                Resource.Error(
+                    message = "Error: ${exception.message}"
+                )
+            )
+            return@flow
+        }
+    }
+
+    /**
+     * Проверяет наличие ошибок в ответе API
+     * errors может быть: null, [], ["error"], {"key": "value"}
+     */
+    private fun hasApiErrors(errors: Any?): Boolean {
+        return when (errors) {
+            null -> false
+            is List<*> -> errors.isNotEmpty()
+            is Map<*, *> -> errors.isNotEmpty()
+            else -> true
+        }
+    }
+
+    /**
+     * Форматирует ошибки API для отображения пользователю
+     */
+    private fun formatApiError(errors: Any?): String {
+        return when (errors) {
+            is List<*> -> errors.joinToString(", ")
+            is Map<*, *> -> errors.entries.joinToString(", ") { "${it.key}: ${it.value}" }
+            else -> errors.toString()
+        }
+    }
+
+    /**
+     * Получить дату послезавтра в формате YYYY-MM-DD
+     */
+    private fun getDayAfterTomorrowDate(): String {
+        val formatter = java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd")
+        return java.time.LocalDate.now().plusDays(2).format(formatter)
     }
 
     /**
