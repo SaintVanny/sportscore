@@ -22,7 +22,7 @@ object MockSportsData {
     fun generateMockMatches(sportType: SportType): List<DataModel> {
         return when (sportType) {
             SportType.SOCCER -> generateSoccerMatches()
-            SportType.MMA -> generateMmaMatches()
+            SportType.BASEBALL -> generateBaseballMatches()
             SportType.BASKETBALL -> generateBasketballMatches()
             SportType.HOCKEY -> generateHockeyMatches()
             SportType.VOLLEYBALL -> generateVolleyballMatches()
@@ -57,24 +57,24 @@ object MockSportsData {
     }
 
     /**
-     * Генерирует моковые MMA бои
-     * Для MMA scores представляют раунды/победы
+     * Генерирует моковые Baseball игры
+     * Для Baseball scores представляют runs (очки)
      */
-    private fun generateMmaMatches(): List<DataModel> {
+    private fun generateBaseballMatches(): List<DataModel> {
         return listOf(
             createMockMatch(
                 matchId = 2001,
-                homeTeam = "Khabib Nurmagomedov",
-                awayTeam = "Conor McGregor",
-                homeScore = 2,
-                awayScore = 0,
+                homeTeam = "New York Yankees",
+                awayTeam = "Boston Red Sox",
+                homeScore = 5,
+                awayScore = 3,
                 status = "Live",
-                minute = "Round 3"
+                minute = "Inning 7"
             ),
             createMockMatch(
                 matchId = 2002,
-                homeTeam = "Jon Jones",
-                awayTeam = "Francis Ngannou",
+                homeTeam = "LA Dodgers",
+                awayTeam = "San Francisco Giants",
                 homeScore = 0,
                 awayScore = 0,
                 status = "Upcoming",
@@ -82,12 +82,12 @@ object MockSportsData {
             ),
             createMockMatch(
                 matchId = 2003,
-                homeTeam = "Israel Adesanya",
-                awayTeam = "Alex Pereira",
-                homeScore = 1,
+                homeTeam = "Chicago Cubs",
+                awayTeam = "St. Louis Cardinals",
+                homeScore = 8,
                 awayScore = 2,
                 status = "Live",
-                minute = "Round 4"
+                minute = "Inning 9"
             )
         )
     }

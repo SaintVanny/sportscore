@@ -29,10 +29,10 @@ const val USE_MOCK_DATA = false
     const val API_HOCKEY_KEY = "10be7a1b020acae1b354c5b3a895b8a2" // Используем тот же ключ API-Sports
     const val API_HOCKEY_HEADER_KEY = "x-apisports-key"
 
-    // === API-MMA v1.4.7 Configuration ===
-    const val API_MMA_BASE_URL = "https://v1.mma.api-sports.io/"
-    const val API_MMA_KEY = "10be7a1b020acae1b354c5b3a895b8a2" // Используем тот же ключ API-Sports
-    const val API_MMA_HEADER_KEY = "x-apisports-key"
+    // === API-Baseball v1.0.9 Configuration ===
+    const val API_BASEBALL_BASE_URL = "https://v1.baseball.api-sports.io/"
+    const val API_BASEBALL_KEY = "10be7a1b020acae1b354c5b3a895b8a2" // Используем тот же ключ API-Sports
+    const val API_BASEBALL_HEADER_KEY = "x-apisports-key"
 
     // === API-Volleyball v1.0.1 Configuration ===
     const val API_VOLLEYBALL_BASE_URL = "https://v1.volleyball.api-sports.io/"
@@ -58,7 +58,7 @@ const val USE_MOCK_DATA = false
     /** Список фильтров видов спорта для UI с привязкой к SportType */
     val FILTER_CONTENT_LIST = listOf(
         FilterContent(R.drawable.football, Color.White, R.color.pink, "Soccer", SportType.SOCCER),
-        FilterContent(R.drawable.tennis, Black, R.color.white, "BaseBall", SportType.MMA), // todo i need to change this picture
+        FilterContent(R.drawable.tennis, Black, R.color.white, "Baseball", SportType.BASEBALL), // todo i need to change this picture
         FilterContent(R.drawable.test, Black, R.color.white, "Basketball", SportType.BASKETBALL),
         FilterContent(R.drawable.hockey, Black, R.color.white, "Hockey", SportType.HOCKEY),
         FilterContent(R.drawable.golf, Black, R.color.white, "Volleyball", SportType.VOLLEYBALL) //todo need to change this pic to volleyball pic

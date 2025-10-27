@@ -8,7 +8,7 @@ interface MatchesRepository {
     fun getMatches(): Flow<Resource<List<DataModel>>>
     fun getBasketballMatches(): Flow<Resource<List<DataModel>>>
     fun getHockeyMatches(): Flow<Resource<List<DataModel>>>
-    fun getMmaMatches(): Flow<Resource<List<DataModel>>>
+    fun getBaseballMatches(): Flow<Resource<List<DataModel>>>
     fun getVolleyballMatches(): Flow<Resource<List<DataModel>>>
     fun getStandings(): Flow<Resource<List<StandingsModel>>>
     fun getMatchDetails(id: String): Flow<Resource<MatchDetailsModel>>

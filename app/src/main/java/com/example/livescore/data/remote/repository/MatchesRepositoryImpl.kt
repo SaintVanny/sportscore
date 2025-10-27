@@ -23,7 +23,7 @@ class MatchesRepositoryImpl(
     private val apiFootballApi: com.example.livescore.data.remote.api.ApiFootballApi,
     private val apiBasketballApi: com.example.livescore.data.remote.api.ApiBasketballApi,
     private val apiHockeyApi: com.example.livescore.data.remote.api.ApiHockeyApi,
-    private val apiMmaApi: com.example.livescore.data.remote.api.ApiMmaApi,
+    private val apiBaseballApi: com.example.livescore.data.remote.api.ApiBaseballApi,
     private val apiVolleyballApi: com.example.livescore.data.remote.api.ApiVolleyballApi
 ) : MatchesRepository {
     override fun getMatches(): Flow<Resource<List<DataModel>>> = flow {
@@ -231,57 +231,35 @@ class MatchesRepositoryImpl(
     }
 
     /**
-     * Получить MMA бои через API-MMA v1.4.7
+     * Получить Baseball игры через API-Baseball v1.0.9
      *
-     * Загружает бои на сегодня, завтра и послезавтра (т.к. MMA мероприятия редкие),
-     * объединяет их и конвертирует в DataModel
+     * Загружает игры на сегодня и завтра, объединяет их и конвертирует в DataModel
      * Обрабатывает ошибки сети и HTTP exceptions
      */
-    override fun getMmaMatches(): Flow<Resource<List<DataModel>>> = flow {
+    override fun getBaseballMatches(): Flow<Resource<List<DataModel>>> = flow {
         emit(Resource.Loading())
 
         try {
-            // 1. Получаем бои на сегодня
+            // 1. Получаем игры на сегодня
             val todayDate = getTodayDate()
-            val todayFights = apiMmaApi.getFightsByDate(todayDate)
+            val todayGames = apiBaseballApi.getGamesByDate(todayDate)
 
-            // Проверяем на ошибки API (errors != null и не пустой массив)
-            if (hasApiErrors(todayFights.errors)) {
-                emit(Resource.Error(message = "MMA API Error: ${formatApiError(todayFights.errors)}"))
-                return@flow
-            }
-
-            // 2. Получаем бои на завтра
+            // 2. Получаем игры на завтра
             val tomorrowDate = getTomorrowDate()
-            val tomorrowFights = apiMmaApi.getFightsByDate(tomorrowDate)
+            val tomorrowGames = apiBaseballApi.getGamesByDate(tomorrowDate)
 
-            if (hasApiErrors(tomorrowFights.errors)) {
-                emit(Resource.Error(message = "MMA API Error: ${formatApiError(tomorrowFights.errors)}"))
-                return@flow
+            // 3. Объединяем все игры
+            val allGames = buildList {
+                addAll(todayGames.response)
+                addAll(tomorrowGames.response)
             }
 
-            // 3. Получаем бои на послезавтра (MMA мероприятия редкие, нужно больше дат)
-            val dayAfterTomorrowDate = getDayAfterTomorrowDate()
-            val dayAfterTomorrowFights = apiMmaApi.getFightsByDate(dayAfterTomorrowDate)
-
-            if (hasApiErrors(dayAfterTomorrowFights.errors)) {
-                emit(Resource.Error(message = "MMA API Error: ${formatApiError(dayAfterTomorrowFights.errors)}"))
-                return@flow
+            // 4. Конвертируем в DataModel через мапперы
+            val matches = allGames.map { gameResponse ->
+                gameResponse.toDataModel()
             }
 
-            // 4. Объединяем все бои
-            val allFights = buildList {
-                addAll(todayFights.response)
-                addAll(tomorrowFights.response)
-                addAll(dayAfterTomorrowFights.response)
-            }
-
-            // 5. Конвертируем в DataModel через мапперы
-            val matches = allFights.map { fightResponse ->
-                fightResponse.toDataModel()
-            }
-
-            // 6. Возвращаем результат
+            // 5. Возвращаем результат
             emit(Resource.Success(matches))
             return@flow
 

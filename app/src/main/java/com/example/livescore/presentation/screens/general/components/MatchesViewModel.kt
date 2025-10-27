@@ -79,9 +79,9 @@ class MatchesViewModel @Inject constructor(
                 // Загрузка реальных данных Hockey через API
                 loadHockeyMatches(sportType)
             }
-            SportType.MMA -> {
-                // Загрузка реальных данных MMA через API
-                loadMmaMatches(sportType)
+            SportType.BASEBALL -> {
+                // Загрузка реальных данных Baseball через API
+                loadBaseballMatches(sportType)
             }
             SportType.VOLLEYBALL -> {
                 // Загрузка реальных данных Volleyball через API
@@ -196,15 +196,15 @@ class MatchesViewModel @Inject constructor(
     }
 
     /**
-     * Загрузка реальных данных MMA через API
+     * Загрузка реальных данных Baseball через API
      *
-     * Использует repository.getMmaMatches() для получения данных
-     * из API-MMA v1.4.7 с полным циклом состояний (Loading -> Success/Error)
+     * Использует repository.getBaseballMatches() для получения данных
+     * из API-Baseball v1.0.9 с полным циклом состояний (Loading -> Success/Error)
      *
-     * @param sportType - тип спорта (MMA)
+     * @param sportType - тип спорта (BASEBALL)
      */
-    private fun loadMmaMatches(sportType: SportType) {
-        repository.getMmaMatches().onEach { result ->
+    private fun loadBaseballMatches(sportType: SportType) {
+        repository.getBaseballMatches().onEach { result ->
             when (result) {
                 is Resource.Success -> {
                     _state.value = MatchesListState(

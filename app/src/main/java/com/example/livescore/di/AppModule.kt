@@ -63,7 +63,7 @@ object AppModule {
         apiFootballApi: com.example.livescore.data.remote.api.ApiFootballApi,
         apiBasketballApi: com.example.livescore.data.remote.api.ApiBasketballApi,
         apiHockeyApi: com.example.livescore.data.remote.api.ApiHockeyApi,
-        apiMmaApi: com.example.livescore.data.remote.api.ApiMmaApi,
+        apiBaseballApi: com.example.livescore.data.remote.api.ApiBaseballApi,
         apiVolleyballApi: com.example.livescore.data.remote.api.ApiVolleyballApi
     ): MatchesRepository {
         return MatchesRepositoryImpl(
@@ -73,7 +73,7 @@ object AppModule {
             apiFootballApi = apiFootballApi,
             apiBasketballApi = apiBasketballApi,
             apiHockeyApi = apiHockeyApi,
-            apiMmaApi = apiMmaApi,
+            apiBaseballApi = apiBaseballApi,
             apiVolleyballApi = apiVolleyballApi
         )
     }
@@ -244,30 +244,30 @@ object AppModule {
             .create(com.example.livescore.data.remote.api.ApiHockeyApi::class.java)
     }
 
-    // === API-MMA v1.4.7 Configuration ===
+    // === API-Baseball v1.0.9 Configuration ===
 
     /**
-     * Предоставить ApiMmaInterceptor для добавления x-apisports-key заголовка
+     * Предоставить ApiBaseballInterceptor для добавления x-apisports-key заголовка
      */
     @Provides
     @Singleton
-    fun provideApiMmaInterceptor(): com.example.livescore.data.remote.interceptors.ApiMmaInterceptor {
-        return com.example.livescore.data.remote.interceptors.ApiMmaInterceptor()
+    fun provideApiBaseballInterceptor(): com.example.livescore.data.remote.interceptors.ApiBaseballInterceptor {
+        return com.example.livescore.data.remote.interceptors.ApiBaseballInterceptor()
     }
 
     /**
-     * Предоставить OkHttpClient для API-MMA с interceptor
+     * Предоставить OkHttpClient для API-Baseball с interceptor
      */
     @Provides
     @Singleton
-    @Named("ApiMmaClient")
-    fun provideApiMmaOkHttpClient(
+    @Named("ApiBaseballClient")
+    fun provideApiBaseballOkHttpClient(
         httpLoggingInterceptor: HttpLoggingInterceptor,
-        apiMmaInterceptor: com.example.livescore.data.remote.interceptors.ApiMmaInterceptor
+        apiBaseballInterceptor: com.example.livescore.data.remote.interceptors.ApiBaseballInterceptor
     ): OkHttpClient {
         return OkHttpClient.Builder()
             .addInterceptor(httpLoggingInterceptor)
-            .addInterceptor(apiMmaInterceptor) // Добавляем interceptor для API-key
+            .addInterceptor(apiBaseballInterceptor) // Добавляем interceptor для API-key
             .callTimeout(15, TimeUnit.SECONDS)
             .connectTimeout(15, TimeUnit.SECONDS)
             .writeTimeout(15, TimeUnit.SECONDS)
@@ -276,17 +276,17 @@ object AppModule {
     }
 
     /**
-     * Предоставить ApiMmaApi для работы с API-MMA v1.4.7
+     * Предоставить ApiBaseballApi для работы с API-Baseball v1.0.9
      */
     @Provides
     @Singleton
-    fun provideApiMmaApi(@Named("ApiMmaClient") okHttpClient: OkHttpClient): com.example.livescore.data.remote.api.ApiMmaApi {
+    fun provideApiBaseballApi(@Named("ApiBaseballClient") okHttpClient: OkHttpClient): com.example.livescore.data.remote.api.ApiBaseballApi {
         return Retrofit.Builder()
-            .baseUrl(Constants.API_MMA_BASE_URL)
+            .baseUrl(Constants.API_BASEBALL_BASE_URL)
             .addConverterFactory(GsonConverterFactory.create())
             .client(okHttpClient)
             .build()
-            .create(com.example.livescore.data.remote.api.ApiMmaApi::class.java)
+            .create(com.example.livescore.data.remote.api.ApiBaseballApi::class.java)
     }
 
     // === API-Volleyball v1.0.1 Configuration ===

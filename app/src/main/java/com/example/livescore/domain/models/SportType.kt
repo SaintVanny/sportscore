@@ -10,8 +10,8 @@ enum class SportType(val displayName: String) {
     /** Футбол - основной вид спорта с реальными API данными */
     SOCCER("Soccer"),
 
-    /** MMA - моковые данные */
-    MMA("MMA"),
+    /** Baseball - реальные данные через API-Baseball v1.0.9 */
+    BASEBALL("Baseball"),
 
     /** Баскетбол - реальные данные через API-Basketball v1 */
     BASKETBALL("Basketball"),

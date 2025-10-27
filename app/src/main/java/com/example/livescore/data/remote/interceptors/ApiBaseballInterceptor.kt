@@ -5,9 +5,9 @@ import okhttp3.Interceptor
 import okhttp3.Response
 
 /**
- * OkHttp Interceptor для автоматического добавления API-ключа в запросы к API-MMA
+ * OkHttp Interceptor для автоматического добавления API-ключа в запросы к API-Baseball
  *
- * API-MMA (как и все API-Sports) требует обязательного заголовка x-apisports-key
+ * API-Baseball (как и все API-Sports) требует обязательного заголовка x-apisports-key
  * для аутентификации всех запросов.
  *
  * Этот интерпектор автоматически добавляет заголовок к каждому запросу,
@@ -16,7 +16,7 @@ import okhttp3.Response
  * Использование:
  * ```
  * val client = OkHttpClient.Builder()
- *     .addInterceptor(ApiMmaInterceptor())
+ *     .addInterceptor(ApiBaseballInterceptor())
  *     .build()
  * ```
  *
@@ -25,7 +25,7 @@ import okhttp3.Response
  * x-apisports-key: 10be7a1b020acae1b354c5b3a895b8a2
  * ```
  */
-class ApiMmaInterceptor : Interceptor {
+class ApiBaseballInterceptor : Interceptor {
 
     /**
      * Перехватывает запрос и добавляет заголовок API-ключа
@@ -38,7 +38,7 @@ class ApiMmaInterceptor : Interceptor {
 
         // Добавляем заголовок x-apisports-key к запросу
         val requestWithApiKey = originalRequest.newBuilder()
-            .addHeader(Constants.API_MMA_HEADER_KEY, Constants.API_MMA_KEY)
+            .addHeader(Constants.API_BASEBALL_HEADER_KEY, Constants.API_BASEBALL_KEY)
             .build()
 
         // Продолжаем цепочку с модифицированным запросом
