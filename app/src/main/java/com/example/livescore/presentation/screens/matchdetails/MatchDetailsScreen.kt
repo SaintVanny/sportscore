@@ -271,13 +271,20 @@ fun MatchDetailsScreen(
                 )
             }
 
+            // Табы с детальной информацией
+            // Безопасная проверка всех необходимых данных
+            val events = match.match_events ?: emptyList()
+            val lineups = match.lineups ?: emptyList()
+            val homeTeamId = match.home_team?.team_id ?: 0
+            val awayTeamId = match.away_team?.team_id ?: 0
+
             TabScreen(
-                match.match_events!!,
-                match.home_team!!.team_id,
-                match.away_team!!.team_id,
-                match.lineups!!,
-                match,
-                match.match_id.toString(),
+                match = events,
+                one = homeTeamId,
+                two = awayTeamId,
+                lineup = lineups,
+                masa = match,
+                matchId = match.match_id.toString(),
                 onPlayerClick = { player ->
                     matchdetailsViewModel.onEntityNameClick(player)
                 }

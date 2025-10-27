@@ -1,17 +1,25 @@
 package com.example.livescore.data.remote.api
 
 import com.example.livescore.data.remote.dto.apifootball.ApiFootballResponse
+import com.example.livescore.data.remote.dto.apifootball.FixtureEventsResponse
+import com.example.livescore.data.remote.dto.apifootball.FixtureLineupsResponse
+import com.example.livescore.data.remote.dto.apifootball.FixtureStatisticsResponse
 import retrofit2.http.GET
 import retrofit2.http.Query
 
 /**
  * API интерфейс для API-Football v3
  *
- * Содержит методы для получения матчей (live, upcoming, и т.д.)
+ * Содержит методы для получения:
+ * - Списка матчей (live, upcoming, по дате)
+ * - Детальной информации о матче (статистика, события, составы)
+ *
  * Base URL: https://v3.football.api-sports.io/
  * Заголовок x-apisports-key добавляется автоматически через ApiFootballInterceptor
  */
 interface ApiFootballApi {
+
+    // === Список матчей ===
 
     /**
      * Получить все живые (текущие) матчи
@@ -38,4 +46,83 @@ interface ApiFootballApi {
     suspend fun getFixturesByDate(
         @Query("date") date: String
     ): ApiFootballResponse
+
+    // === Детальная информация о матче ===
+
+    /**
+     * Получить статистику матча
+     *
+     * Возвращает детальную статистику для обеих команд:
+     * - Удары (в створ, мимо створа, всего, заблокированные)
+     * - Владение мячом (в процентах)
+     * - Передачи (всего, точные, процент точности)
+     * - Фолы, угловые, офсайды
+     * - Карточки (жёлтые, красные)
+     * - Сейвы вратаря
+     *
+     * @param id ID матча (fixture ID)
+     * @return Ответ с массивом статистики для каждой команды
+     *
+     * Endpoint: GET /fixtures/statistics?fixture={id}
+     *
+     * Примечание: Статистика доступна только для матчей в статусе "Live" или "Finished"
+     */
+    @GET("fixtures/statistics")
+    suspend fun getFixtureStatistics(
+        @Query("fixture") id: Int
+    ): FixtureStatisticsResponse
+
+    /**
+     * Получить события матча
+     *
+     * Возвращает все события матча в хронологическом порядке:
+     * - Голы (обычные, пенальти, автоголы)
+     * - Карточки (жёлтые, красные)
+     * - Замены игроков
+     * - Пропущенные пенальти
+     * - VAR решения
+     *
+     * Каждое событие содержит:
+     * - Время (минута + доп. время)
+     * - Команда
+     * - Игрок (основной)
+     * - Ассистент (для голов) или игрок на замену
+     *
+     * @param id ID матча (fixture ID)
+     * @return Ответ с массивом событий матча
+     *
+     * Endpoint: GET /fixtures/events?fixture={id}
+     *
+     * Примечание: События доступны только для матчей в статусе "Live" или "Finished"
+     */
+    @GET("fixtures/events")
+    suspend fun getFixtureEvents(
+        @Query("fixture") id: Int
+    ): FixtureEventsResponse
+
+    /**
+     * Получить составы команд
+     *
+     * Возвращает стартовые составы и запасных для обеих команд:
+     * - Тренер команды
+     * - Схема расстановки (например, "4-3-3", "4-4-2")
+     * - Основной состав (11 игроков) с позициями на поле
+     * - Запасные игроки
+     *
+     * Для каждого игрока:
+     * - Имя, номер, позиция (G/D/M/F)
+     * - Координаты на поле (grid: "X:Y")
+     * - Фото
+     *
+     * @param id ID матча (fixture ID)
+     * @return Ответ с массивом составов для каждой команды
+     *
+     * Endpoint: GET /fixtures/lineups?fixture={id}
+     *
+     * Примечание: Составы обычно доступны за 20-40 минут до начала матча
+     */
+    @GET("fixtures/lineups")
+    suspend fun getFixtureLineups(
+        @Query("fixture") id: Int
+    ): FixtureLineupsResponse
 }

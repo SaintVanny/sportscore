@@ -31,6 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.style.TextAlign
 import com.example.livescore.R
 import com.example.livescore.data.remote.dto.matchdetails.Lineup
 import com.example.livescore.data.remote.dto.matchdetails.MatchEvent
@@ -58,14 +59,38 @@ fun TabScreenOne(
                 shape = RoundedCornerShape(6.dp),
                 elevation = 3.dp,
         ) {
-
-            LazyColumn(
+            // Проверяем, есть ли события
+            if (match.isEmpty()) {
+                // Показываем сообщение о недоступности событий
+                Column(
                     modifier = Modifier
-                            .align(Alignment.CenterHorizontally)
-                            .fillMaxSize()
+                        .fillMaxSize()
+                        .padding(16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Text(
+                        text = "Нет событий",
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.Gray
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = "События появятся после начала матча",
+                        fontSize = 14.sp,
+                        color = Color.LightGray,
+                        textAlign = TextAlign.Center
+                    )
+                }
+            } else {
+                LazyColumn(
+                        modifier = Modifier
+                                .align(Alignment.CenterHorizontally)
+                                .fillMaxSize()
 
-            ) {
-                items(items = match) { item ->
+                ) {
+                    items(items = match) { item ->
 
                     if (item.team_id == one) {
 
@@ -681,6 +706,7 @@ fun TabScreenOne(
                     }
                 }
             }
+            }
         }
     }
 }
@@ -700,18 +726,43 @@ fun TabScreenTwo(
             shape = RoundedCornerShape(6.dp),
             elevation = 3.dp,
     ) {
-        Column(
-                modifier = Modifier.fillMaxSize(),
+        // Проверяем, есть ли составы
+        if (lineup.isEmpty()) {
+            // Показываем сообщение о недоступности составов
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
-        ) {
-
-            LazyRow(
-                    modifier = Modifier
-                            .fillMaxSize(),
-                    horizontalArrangement = SpaceBetween
             ) {
-                items(items = lineup) { item ->
+                Text(
+                    text = "Составы недоступны",
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.Gray
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = "Составы обычно публикуются за 20-40 минут до начала матча",
+                    fontSize = 14.sp,
+                    color = Color.LightGray,
+                    textAlign = TextAlign.Center
+                )
+            }
+        } else {
+            Column(
+                    modifier = Modifier.fillMaxSize(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+            ) {
+
+                LazyRow(
+                        modifier = Modifier
+                                .fillMaxSize(),
+                        horizontalArrangement = SpaceBetween
+                ) {
+                    items(items = lineup) { item ->
 
                     if (item.team_id == one) {
 
@@ -837,6 +888,7 @@ fun TabScreenTwo(
                     }
                 }
             }
+            }
         }
     }
 }
@@ -851,41 +903,67 @@ fun TabScreenThree(tabName: String, stata: MatchDetailsModel) {
             elevation = 3.dp,
 
             ) {
-        Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Top,
+        // Проверяем, доступна ли статистика
+        if (stata.match_statistics.isEmpty()) {
+            // Показываем сообщение о недоступности статистики
+            Column(
                 modifier = Modifier
-                        .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
-
-        ) {
-            // Владение мячом - самый важный показатель
-            if (stata.match_statistics.size >= 2) {
-                BallPossessionBar(
-                    homePossession = stata.match_statistics[0].possessionpercent,
-                    awayPossession = stata.match_statistics[1].possessionpercent
+                    .fillMaxSize()
+                    .padding(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Text(
+                    text = "Статистика недоступна",
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.Gray
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = "Статистика будет доступна после начала матча",
+                    fontSize = 14.sp,
+                    color = Color.LightGray,
+                    textAlign = TextAlign.Center
                 )
             }
-            Spacer(modifier = Modifier.height(8.dp))
-            PokemonBaseStats(pokemonInfo = stata)
-            Spacer(modifier = Modifier.height(8.dp))
-            AttacksAnimation(pokemonInfo = stata)
-            Spacer(modifier = Modifier.height(8.dp))
-            BallSafeAnimation(pokemonInfo = stata)
-            Spacer(modifier = Modifier.height(8.dp))
-            CornersAnimation(pokemonInfo = stata)
-            Spacer(modifier = Modifier.height(8.dp))
-            DangerousAttacksAnimation(pokemonInfo = stata)
-            Spacer(modifier = Modifier.height(8.dp))
-            FoulsAnimation(pokemonInfo = stata)
-            Spacer(modifier = Modifier.height(8.dp))
-            FreeKickAnimation(pokemonInfo = stata)
-            Spacer(modifier = Modifier.height(8.dp))
-            GoalAttemptsAnimation(pokemonInfo = stata)
-            Spacer(modifier = Modifier.height(8.dp))
-            GoalKickAnimation(pokemonInfo = stata)
-            Spacer(modifier = Modifier.height(8.dp))
-            GoalsAnimation(pokemonInfo = stata)
+        } else {
+            Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Top,
+                    modifier = Modifier
+                            .fillMaxSize()
+                            .verticalScroll(rememberScrollState())
+
+            ) {
+                // Владение мячом - самый важный показатель
+                if (stata.match_statistics.size >= 2) {
+                    BallPossessionBar(
+                        homePossession = stata.match_statistics[0].possessionpercent,
+                        awayPossession = stata.match_statistics[1].possessionpercent
+                    )
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+                PokemonBaseStats(pokemonInfo = stata)
+                Spacer(modifier = Modifier.height(8.dp))
+                AttacksAnimation(pokemonInfo = stata)
+                Spacer(modifier = Modifier.height(8.dp))
+                BallSafeAnimation(pokemonInfo = stata)
+                Spacer(modifier = Modifier.height(8.dp))
+                CornersAnimation(pokemonInfo = stata)
+                Spacer(modifier = Modifier.height(8.dp))
+                DangerousAttacksAnimation(pokemonInfo = stata)
+                Spacer(modifier = Modifier.height(8.dp))
+                FoulsAnimation(pokemonInfo = stata)
+                Spacer(modifier = Modifier.height(8.dp))
+                FreeKickAnimation(pokemonInfo = stata)
+                Spacer(modifier = Modifier.height(8.dp))
+                GoalAttemptsAnimation(pokemonInfo = stata)
+                Spacer(modifier = Modifier.height(8.dp))
+                GoalKickAnimation(pokemonInfo = stata)
+                Spacer(modifier = Modifier.height(8.dp))
+                GoalsAnimation(pokemonInfo = stata)
+            }
         }
     }
 }

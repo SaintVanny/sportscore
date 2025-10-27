@@ -7,10 +7,19 @@ import com.example.livescore.data.remote.MockDataSource
 import com.example.livescore.data.remote.mappers.toDomain
 import com.example.livescore.data.remote.mappers.toEntity
 import com.example.livescore.data.remote.mappers.toDataModel
+import com.example.livescore.data.remote.mappers.toMatchStatistics
+import com.example.livescore.data.remote.mappers.toMatchEvents
+import com.example.livescore.data.remote.mappers.toLineups
+import com.example.livescore.data.remote.dto.matchdetails.MatchStatistic
+import com.example.livescore.data.remote.dto.matchdetails.MatchEvent
+import com.example.livescore.data.remote.dto.matchdetails.Lineup
 import com.example.livescore.domain.models.*
 import com.example.livescore.domain.repository.MatchesRepository
 import com.example.livescore.util.Constants
 import com.example.livescore.util.Resource
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import retrofit2.HttpException
@@ -502,6 +511,172 @@ class MatchesRepositoryImpl(
             emit(
                 Resource.Error(
                     message = exception.message()
+                )
+            )
+            return@flow
+        }
+    }
+
+    /**
+     * Получить детальную информацию о матче с учётом типа спорта
+     *
+     * Реализация интерфейса MatchesRepository.getMatchDetailsWithSport
+     *
+     * Для SOCCER использует API-Football v3 с тремя параллельными запросами:
+     * - /fixtures/statistics - статистика матча
+     * - /fixtures/events - события матча
+     * - /fixtures/lineups - составы команд
+     *
+     * Для других видов спорта использует старый API (livescoreApi)
+     *
+     * @param id ID матча
+     * @param sportType Тип спорта (SOCCER, BASKETBALL, HOCKEY, BASEBALL, VOLLEYBALL)
+     * @return Flow с результатом загрузки
+     */
+    override fun getMatchDetailsWithSport(
+        id: String,
+        sportType: SportType
+    ): Flow<Resource<MatchDetailsModel>> = flow {
+        emit(Resource.Loading())
+
+        try {
+            when (sportType) {
+                SportType.SOCCER -> {
+                    // === Используем API-Football v3 для Soccer ===
+
+                    val fixtureId = id.toIntOrNull() ?: throw IllegalArgumentException("Invalid fixture ID: $id")
+
+                    // Выполняем три параллельных запроса для оптимизации производительности
+                    // Используем coroutineScope для структурированного параллелизма
+                    val (statisticsResponse, eventsResponse, lineupsResponse) = coroutineScope {
+                        val statisticsDeferred = async(Dispatchers.IO) {
+                            try {
+                                apiFootballApi.getFixtureStatistics(fixtureId)
+                            } catch (e: Exception) {
+                                null // Статистика может быть недоступна для некоторых матчей
+                            }
+                        }
+
+                        val eventsDeferred = async(Dispatchers.IO) {
+                            try {
+                                apiFootballApi.getFixtureEvents(fixtureId)
+                            } catch (e: Exception) {
+                                null // События могут быть недоступны
+                            }
+                        }
+
+                        val lineupsDeferred = async(Dispatchers.IO) {
+                            try {
+                                apiFootballApi.getFixtureLineups(fixtureId)
+                            } catch (e: Exception) {
+                                null // Составы могут быть недоступны (особенно до начала матча)
+                            }
+                        }
+
+                        // Ожидаем завершения всех запросов и возвращаем результаты
+                        Triple(
+                            statisticsDeferred.await(),
+                            eventsDeferred.await(),
+                            lineupsDeferred.await()
+                        )
+                    }
+
+                    // Конвертируем ответы в доменные модели через мапперы
+                    val matchStatistics = statisticsResponse?.toMatchStatistics() ?: emptyList<MatchStatistic>()
+                    val matchEvents = eventsResponse?.toMatchEvents() ?: emptyList<MatchEvent>()
+                    val lineups = lineupsResponse?.toLineups() ?: emptyList<Lineup>()
+
+                    // Получаем базовую информацию о матче из существующего метода
+                    // Это даст нам информацию о командах, счёте, времени и т.д.
+                    // В идеале нужно сделать ещё один запрос к /fixtures?id={fixtureId}
+                    // но для упрощения используем существующий метод
+                    val baseMatchDetails = try {
+                        // Пытаемся получить базовую информацию из старого API
+                        // Если не получится, создадим минимальную структуру
+                        val response = if (Constants.USE_MOCK_DATA) {
+                            MockDataSource.getMockMatchDetails(id)
+                        } else {
+                            livescoreApi.getMatchDetails(id)
+                        }
+                        response.data.toEntity()
+                    } catch (e: Exception) {
+                        // Если базовая информация недоступна, возвращаем null
+                        // В UI нужно будет обработать этот случай
+                        null
+                    }
+
+                    // Объединяем базовую информацию с детальными данными из API-Football v3
+                    val matchDetails = if (baseMatchDetails != null) {
+                        baseMatchDetails.copy(
+                            match_statistics = matchStatistics,
+                            match_events = matchEvents,
+                            lineups = lineups
+                        )
+                    } else {
+                        // Если базовая информация недоступна, создаём минимальную структуру
+                        // с детальными данными
+                        MatchDetailsModel(
+                            match_id = fixtureId,
+                            match_statistics = matchStatistics,
+                            match_events = matchEvents,
+                            lineups = lineups,
+                            home_team = null,
+                            away_team = null,
+                            stats = null,
+                            status = null,
+                            status_code = null,
+                            match_start = null,
+                            match_start_iso = null,
+                            minute = null,
+                            league_id = null,
+                            season_id = null,
+                            round = null,
+                            stage = null,
+                            venue = null,
+                            group = null,
+                            referee_id = null
+                        )
+                    }
+
+                    emit(Resource.Success(matchDetails))
+                    return@flow
+                }
+
+                // Для остальных видов спорта используем старый API
+                SportType.BASKETBALL,
+                SportType.HOCKEY,
+                SportType.BASEBALL,
+                SportType.VOLLEYBALL -> {
+                    // Используем существующий метод для старого API
+                    val apiResponse = if (Constants.USE_MOCK_DATA) {
+                        MockDataSource.getMockMatchDetails(id)
+                    } else {
+                        livescoreApi.getMatchDetails(id)
+                    }
+                    val matchDetails = apiResponse.data.toEntity()
+                    emit(Resource.Success(matchDetails))
+                    return@flow
+                }
+            }
+        } catch (exception: IOException) {
+            emit(
+                Resource.Error(
+                    message = "Connection Lost"
+                )
+            )
+            return@flow
+        } catch (exception: HttpException) {
+            exception.response()?.errorBody()?.close()
+            emit(
+                Resource.Error(
+                    message = exception.message()
+                )
+            )
+            return@flow
+        } catch (exception: Exception) {
+            emit(
+                Resource.Error(
+                    message = "Error: ${exception.message}"
                 )
             )
             return@flow

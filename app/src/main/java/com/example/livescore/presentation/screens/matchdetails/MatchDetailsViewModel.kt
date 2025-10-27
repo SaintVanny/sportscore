@@ -6,6 +6,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.livescore.domain.models.FavouriteEntity
+import com.example.livescore.domain.models.SportType
 import com.example.livescore.domain.use_cases.AddToFavouritesUseCase
 import com.example.livescore.domain.use_cases.GetMatchDetailsUseCase
 import com.example.livescore.domain.use_cases.GetOddsUseCase
@@ -19,6 +20,18 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+/**
+ * ViewModel для экрана детальной информации о матче
+ *
+ * Управляет:
+ * - Загрузкой детальных данных матча (с учётом типа спорта)
+ * - Live-обновлениями для матчей в процессе
+ * - Добавлением в избранное (команды, игроки, турниры)
+ *
+ * Поддерживает два режима работы:
+ * 1. Старый API (для обратной совместимости)
+ * 2. Новый API с учётом типа спорта (для Soccer использует API-Football v3)
+ */
 @HiltViewModel
 class MatchDetailsViewModel @Inject constructor(
     private val getMatchDetailsUseCase: GetMatchDetailsUseCase,
@@ -31,6 +44,7 @@ class MatchDetailsViewModel @Inject constructor(
 
     private var liveUpdateJob: Job? = null
     private var currentMatchId: String? = null
+    private var currentSportType: SportType = SportType.SOCCER // По умолчанию Soccer
 
     // === Состояние для диалога добавления в избранное ===
 
@@ -48,11 +62,17 @@ class MatchDetailsViewModel @Inject constructor(
     }
 
     /**
-     * Загружает детали матча по ID
+     * Загружает детали матча по ID с учётом типа спорта
+     *
+     * Использует новый API с поддержкой различных источников данных:
+     * - SOCCER: API-Football v3 с детальной статистикой, событиями и составами
+     * - Другие виды спорта: старый API
+     *
      * Автоматически запускает live-обновления для матчей в процессе
      */
     private fun getMatchDetails(id: String) {
-        getMatchDetailsUseCase(id).onEach { result ->
+        // Используем новый метод с учётом типа спорта
+        getMatchDetailsUseCase(id, currentSportType).onEach { result ->
             when (result) {
                 is Resource.Success -> {
                     _state.value = MatchDetailsState(matchdetails = result.data)
@@ -77,6 +97,18 @@ class MatchDetailsViewModel @Inject constructor(
                 }
             }
         }.launchIn(viewModelScope)
+    }
+
+    /**
+     * Публичный метод для установки типа спорта
+     *
+     * Используется когда нужно явно указать тип спорта для матча
+     * (например, при переходе с главного экрана с выбранным спортом)
+     *
+     * @param sportType Тип спорта для матча
+     */
+    fun setSportType(sportType: SportType) {
+        currentSportType = sportType
     }
 
     /**
