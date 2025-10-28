@@ -2,17 +2,196 @@ package com.example.livescore.data.remote.mappers
 
 import com.example.livescore.data.remote.dto.apifootball.*
 import com.example.livescore.data.remote.dto.matchdetails.*
+import com.example.livescore.domain.models.MatchDetailsModel
 
 /**
  * Мапперы для конвертации детальной информации о матче из API-Football v3
  *
- * Преобразуют данные из трёх endpoints:
+ * Преобразуют данные из четырёх endpoints:
+ * - /fixtures?id={id} → MatchDetailsModel (базовая информация)
  * - /fixtures/statistics → MatchStatistic
  * - /fixtures/events → MatchEvent
  * - /fixtures/lineups → Lineup
  *
  * В модели данных, используемые в приложении (domain/dto/matchdetails)
  */
+
+// ============================================================
+// БАЗОВАЯ ИНФОРМАЦИЯ О МАТЧЕ (Fixture)
+// ============================================================
+
+/**
+ * Конвертировать FixtureResponse в MatchDetailsModel
+ *
+ * API-Football v3 возвращает полную информацию о матче, включая:
+ * - Команды (домашняя и гостевая) с team_id
+ * - Статус матча (NS, 1H, HT, 2H, FT, и т.д.)
+ * - Счёт (текущий и по таймам)
+ * - Информацию о турнире и стадионе
+ *
+ * @param matchStatistics Статистика матча (если доступна)
+ * @param matchEvents События матча (если доступны)
+ * @param lineups Составы команд (если доступны)
+ * @return MatchDetailsModel с базовой информацией о матче
+ */
+fun FixtureResponse.toMatchDetailsModel(
+    matchStatistics: List<MatchStatistic> = emptyList(),
+    matchEvents: List<MatchEvent> = emptyList(),
+    lineups: List<Lineup> = emptyList()
+): MatchDetailsModel {
+    return MatchDetailsModel(
+        match_id = fixture.id,
+
+        // Команды
+        home_team = teams.home.toHomeTeam(),
+        away_team = teams.away.toAwayTeam(),
+
+        // Статус матча
+        status = fixture.status.long,
+        status_code = mapStatusToCode(fixture.status.short),
+        minute = fixture.status.elapsed,
+
+        // Дата и время
+        match_start = fixture.date,
+        match_start_iso = fixture.date,
+
+        // Счёт
+        stats = toStats(goals, score),
+
+        // Турнир
+        league_id = league.id,
+        season_id = league.season,
+
+        // Стадион
+        venue = fixture.venue?.toVenue(),
+
+        // Детальная информация (если доступна)
+        match_statistics = matchStatistics,
+        match_events = matchEvents,
+        lineups = lineups,
+
+        // Поля, которые не предоставляет API-Football v3
+        // Используем значения по умолчанию
+        round = null,
+        stage = null,
+        group = null,
+        referee_id = fixture.referee
+    )
+}
+
+/**
+ * Преобразовать команду в HomeTeam
+ */
+private fun TeamDto.toHomeTeam(): HomeTeam {
+    return HomeTeam(
+        team_id = id,
+        name = name,
+        common_name = name, // API-Football не разделяет name и common_name
+        short_code = name.take(3).uppercase(), // Создаём короткий код из первых 3 букв
+        logo = logo ?: "",
+        country = Country(
+            country_id = 0, // API-Football не предоставляет country_id в teams
+            name = "",
+            country_code = "",
+            continent = ""
+        )
+    )
+}
+
+/**
+ * Преобразовать команду в AwayTeam
+ */
+private fun TeamDto.toAwayTeam(): AwayTeam {
+    return AwayTeam(
+        team_id = id,
+        name = name,
+        common_name = name,
+        short_code = name.take(3).uppercase(),
+        logo = logo ?: "",
+        country = Country(
+            country_id = 0,
+            name = "",
+            country_code = "",
+            continent = ""
+        )
+    )
+}
+
+/**
+ * Преобразовать GoalsDto и ScoreDto в Stats
+ */
+private fun toStats(goals: GoalsDto, score: ScoreDto): Stats {
+    val homeGoals = goals.home ?: 0
+    val awayGoals = goals.away ?: 0
+
+    // Дополнительное время (если было)
+    val extraTimeScore = if (score.extratime.home != null && score.extratime.away != null) {
+        "${score.extratime.home} - ${score.extratime.away}"
+    } else {
+        ""
+    }
+
+    // Пенальти (если были)
+    val penaltyScore = if (score.penalty.home != null && score.penalty.away != null) {
+        "${score.penalty.home} - ${score.penalty.away}"
+    } else {
+        ""
+    }
+
+    return Stats(
+        ft_score = "$homeGoals - $awayGoals",
+        ht_score = "${score.halftime.home ?: 0} - ${score.halftime.away ?: 0}",
+        et_score = extraTimeScore,
+        ps_score = penaltyScore
+    )
+}
+
+/**
+ * Преобразовать VenueDto в Venue
+ */
+private fun VenueDto.toVenue(): Venue {
+    return Venue(
+        venue_id = id ?: 0,
+        name = name ?: "Unknown",
+        city = city ?: "",
+        capacity = 0, // API-Football не предоставляет вместимость в fixtures endpoint
+        country_id = 0
+    )
+}
+
+/**
+ * Маппинг статуса матча в числовой код
+ *
+ * API-Football использует строковые коды (NS, 1H, HT, 2H, FT, и т.д.)
+ * Приложение использует числовые коды для совместимости со старым API
+ *
+ * Коды:
+ * - 0 = Not Started (NS, TBD)
+ * - 1 = First Half (1H)
+ * - 2 = Second Half (2H)
+ * - 3 = Finished (FT, AET, PEN)
+ * - 4 = Postponed/Cancelled (PST, CANC, ABD)
+ * - 5 = Halftime (HT)
+ * - 6 = Extra Time (ET)
+ * - 7 = Break Time (BT)
+ * - 8 = Penalty (P)
+ * - 9 = Suspended/Interrupted (SUSP, INT)
+ */
+private fun mapStatusToCode(statusShort: String): Int {
+    return when (statusShort) {
+        "TBD", "NS" -> 0                    // Not Started
+        "1H" -> 1                            // First Half
+        "HT" -> 5                            // Halftime
+        "2H" -> 2                            // Second Half
+        "ET" -> 6                            // Extra Time
+        "BT" -> 7                            // Break Time
+        "P" -> 8                             // Penalty
+        "FT", "AET", "PEN" -> 3             // Finished
+        "PST", "CANC", "ABD" -> 4           // Postponed/Cancelled/Abandoned
+        "SUSP", "INT" -> 9                   // Suspended/Interrupted
+        else -> 0                            // Unknown status
+    }
+}
 
 // ============================================================
 // СТАТИСТИКА МАТЧА (Statistics)

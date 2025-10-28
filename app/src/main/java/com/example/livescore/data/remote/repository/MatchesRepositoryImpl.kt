@@ -10,6 +10,7 @@ import com.example.livescore.data.remote.mappers.toDataModel
 import com.example.livescore.data.remote.mappers.toMatchStatistics
 import com.example.livescore.data.remote.mappers.toMatchEvents
 import com.example.livescore.data.remote.mappers.toLineups
+import com.example.livescore.data.remote.mappers.toMatchDetailsModel
 import com.example.livescore.data.remote.dto.matchdetails.MatchStatistic
 import com.example.livescore.data.remote.dto.matchdetails.MatchEvent
 import com.example.livescore.data.remote.dto.matchdetails.Lineup
@@ -586,57 +587,40 @@ class MatchesRepositoryImpl(
                     val matchEvents = eventsResponse?.toMatchEvents() ?: emptyList<MatchEvent>()
                     val lineups = lineupsResponse?.toLineups() ?: emptyList<Lineup>()
 
-                    // Получаем базовую информацию о матче из существующего метода
-                    // Это даст нам информацию о командах, счёте, времени и т.д.
-                    // В идеале нужно сделать ещё один запрос к /fixtures?id={fixtureId}
-                    // но для упрощения используем существующий метод
-                    val baseMatchDetails = try {
-                        // Пытаемся получить базовую информацию из старого API
-                        // Если не получится, создадим минимальную структуру
-                        val response = if (Constants.USE_MOCK_DATA) {
-                            MockDataSource.getMockMatchDetails(id)
-                        } else {
-                            livescoreApi.getMatchDetails(id)
-                        }
-                        response.data.toEntity()
+                    // Получаем базовую информацию о матче из API-Football v3
+                    // Используем endpoint /fixtures?id={id} для получения:
+                    // - team_id домашней и гостевой команды (критично для отображения событий!)
+                    // - статуса матча, счёта, времени
+                    // - информации о турнире и стадионе
+                    val fixtureResponse = try {
+                        apiFootballApi.getFixture(fixtureId)
                     } catch (e: Exception) {
-                        // Если базовая информация недоступна, возвращаем null
-                        // В UI нужно будет обработать этот случай
-                        null
+                        // Если не удалось получить базовую информацию, возвращаем ошибку
+                        // т.к. без team_id события не отобразятся корректно
+                        emit(
+                            Resource.Error(
+                                message = "Failed to load match details: ${e.message}"
+                            )
+                        )
+                        return@flow
                     }
 
-                    // Объединяем базовую информацию с детальными данными из API-Football v3
-                    val matchDetails = if (baseMatchDetails != null) {
-                        baseMatchDetails.copy(
-                            match_statistics = matchStatistics,
-                            match_events = matchEvents,
-                            lineups = lineups
+                    // Проверяем, что response содержит данные о матче
+                    if (fixtureResponse.response.isEmpty()) {
+                        emit(
+                            Resource.Error(
+                                message = "Match not found (ID: $fixtureId)"
+                            )
                         )
-                    } else {
-                        // Если базовая информация недоступна, создаём минимальную структуру
-                        // с детальными данными
-                        MatchDetailsModel(
-                            match_id = fixtureId,
-                            match_statistics = matchStatistics,
-                            match_events = matchEvents,
-                            lineups = lineups,
-                            home_team = null,
-                            away_team = null,
-                            stats = null,
-                            status = null,
-                            status_code = null,
-                            match_start = null,
-                            match_start_iso = null,
-                            minute = null,
-                            league_id = null,
-                            season_id = null,
-                            round = null,
-                            stage = null,
-                            venue = null,
-                            group = null,
-                            referee_id = null
-                        )
+                        return@flow
                     }
+
+                    // Преобразуем FixtureResponse в MatchDetailsModel с детальными данными
+                    val matchDetails = fixtureResponse.response[0].toMatchDetailsModel(
+                        matchStatistics = matchStatistics,
+                        matchEvents = matchEvents,
+                        lineups = lineups
+                    )
 
                     emit(Resource.Success(matchDetails))
                     return@flow
