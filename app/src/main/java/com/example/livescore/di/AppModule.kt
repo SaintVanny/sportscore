@@ -9,7 +9,6 @@ import com.chuckerteam.chucker.api.ChuckerInterceptor
 import com.chuckerteam.chucker.api.RetentionManager
 import com.example.livescore.data.local.converters.Converters
 import com.example.livescore.data.local.db.LivescoreDatabase
-import com.example.livescore.data.remote.api.LivescoreApi
 import com.example.livescore.data.remote.repository.MatchesRepositoryImpl
 import com.example.livescore.domain.repository.MatchesRepository
 import com.example.livescore.util.Constants
@@ -55,10 +54,15 @@ object AppModule {
             .build()
     }
 
+    /**
+     * Предоставить MatchesRepository с sport-specific API
+     *
+     * LivescoreApi удалён - используются только ApiFootball, ApiBasketball, ApiHockey,
+     * ApiBaseball, ApiVolleyball для работы с соответствующими видами спорта
+     */
     @Provides
     @Singleton
     fun provideLIvescoreRepository(
-        livescoreApi: LivescoreApi,
         livescoreDatabase: LivescoreDatabase,
         apiFootballApi: com.example.livescore.data.remote.api.ApiFootballApi,
         apiBasketballApi: com.example.livescore.data.remote.api.ApiBasketballApi,
@@ -67,7 +71,6 @@ object AppModule {
         apiVolleyballApi: com.example.livescore.data.remote.api.ApiVolleyballApi
     ): MatchesRepository {
         return MatchesRepositoryImpl(
-            livescoreApi = livescoreApi,
             matchesDao = livescoreDatabase.MatchesDao(),
             matchDetailsDao = livescoreDatabase.MatchDetailsDao(),
             apiFootballApi = apiFootballApi,
@@ -78,35 +81,15 @@ object AppModule {
         )
     }
 
+    /**
+     * Предоставить HttpLoggingInterceptor для логирования HTTP запросов
+     *
+     * Используется всеми sport-specific API клиентами
+     */
     @Singleton
     @Provides
     fun provideLoggingInterceptor(): HttpLoggingInterceptor {
         return HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BODY)
-    }
-
-
-
-    @Provides
-    @Singleton
-    fun provideForbesListApi(okHttpClient: OkHttpClient): LivescoreApi {
-        return Retrofit.Builder()
-            .baseUrl(Constants.BASE_URL)
-            .addConverterFactory(GsonConverterFactory.create())
-            .client(okHttpClient)
-            .build()
-            .create(LivescoreApi::class.java)
-    }
-
-    @Provides
-    @Singleton
-    fun provideOkHttpClient(httpLoggingInterceptor: HttpLoggingInterceptor): OkHttpClient {
-        val okHttpClient = OkHttpClient.Builder()
-            .addInterceptor(httpLoggingInterceptor)
-            .callTimeout(15, TimeUnit.SECONDS)
-            .connectTimeout(15, TimeUnit.SECONDS)
-            .writeTimeout(15, TimeUnit.SECONDS)
-            .readTimeout(15, TimeUnit.SECONDS)
-        return okHttpClient.build()
     }
 
     // === API-Football v3 Configuration ===

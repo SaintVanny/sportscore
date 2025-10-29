@@ -7,9 +7,9 @@ import com.example.livescore.domain.models.SportType
 import com.example.livescore.presentation.FilterContent
 
 object Constants {
-    const val BASE_URL = "https://app.sportdataapi.com/"
+//    const val BASE_URL = "https://app.sportdataapi.com/"
 
-    const val API_KEY_TWO = "5854abc0-36b8-11ed-b9f8-af3e9ecb0bee"
+//    const val API_KEY_TWO = "5854abc0-36b8-11ed-b9f8-af3e9ecb0bee"
 
     /** Флаг для использования mock данных вместо реального API (при недоступности сервера) */
 const val USE_MOCK_DATA = false
@@ -45,7 +45,9 @@ const val USE_MOCK_DATA = false
 
     const val GET_MATCH_DETAILS = "api/v1/soccer/matches/{id}"
 
+    // Navigation parameters
     const val PARAM_MATCH_ID = "id"
+    const val PARAM_SPORT_TYPE = "sportType"
 
     const val GET_STANDINGS = "api/v1/soccer/standings"
 

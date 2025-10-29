@@ -2,7 +2,6 @@ package com.example.livescore.data.remote.repository
 
 import com.example.livescore.data.local.dao.MatchDetailsDao
 import com.example.livescore.data.local.dao.MatchesDao
-import com.example.livescore.data.remote.api.LivescoreApi
 import com.example.livescore.data.remote.MockDataSource
 import com.example.livescore.data.remote.mappers.toDomain
 import com.example.livescore.data.remote.mappers.toEntity
@@ -27,7 +26,6 @@ import retrofit2.HttpException
 import java.io.IOException
 
 class MatchesRepositoryImpl(
-    private val livescoreApi: LivescoreApi,
     private val matchesDao: MatchesDao,
     private val matchDetailsDao: MatchDetailsDao,
     private val apiFootballApi: com.example.livescore.data.remote.api.ApiFootballApi,
@@ -388,16 +386,18 @@ class MatchesRepositoryImpl(
         }
     }
 
+    /**
+     * Получить турнирную таблицу
+     *
+     * ВАЖНО: Используются только mock данные, т.к. ни один из sport-specific API
+     * не используется для standings в текущей реализации. livescoreApi удалён
+     */
     override fun getStandings(): Flow<Resource<List<StandingsModel>>> = flow {
         emit(Resource.Loading())
 
         try {
-            // Используем mock данные если API недоступен
-            val response = if (Constants.USE_MOCK_DATA) {
-                MockDataSource.getMockStandings()
-            } else {
-                livescoreApi.geStandings()
-            }
+            // Всегда используем mock данные, т.к. livescoreApi удалён
+            val response = MockDataSource.getMockStandings()
             val allStandings = response.data.standings.map { it.toEntity() }
             emit(Resource.Success(allStandings))
             return@flow
@@ -419,21 +419,19 @@ class MatchesRepositoryImpl(
         }
     }
 
+    /**
+     * Получить детальную информацию о матче (устаревший метод)
+     *
+     * DEPRECATED: Используйте getMatchDetailsWithSport(id, sportType) вместо этого метода
+     *
+     * Этот метод оставлен для обратной совместимости и всегда возвращает mock данные
+     */
     override fun getMatchDetails(id: String): Flow<Resource<MatchDetailsModel>> = flow {
         emit(Resource.Loading())
 
-//        val getMatchDetailsFromDb = matchDetailsDao.getMatchDetails().toDomain()
-//        emit(Resource.Loading(data = getMatchDetailsFromDb))
-
         try {
-            // Используем mock данные если API недоступен
-            val apiResponse = if (Constants.USE_MOCK_DATA) {
-                MockDataSource.getMockMatchDetails(id)
-            } else {
-                livescoreApi.getMatchDetails(id)
-            }
-//            matchesDao.deleteMatches()
-//            matchesDao.insertMatches(apiResponse.data.map { it.toEntity() })
+            // Всегда используем mock данные, т.к. livescoreApi удалён
+            val apiResponse = MockDataSource.getMockMatchDetails(id)
             val allMatches = apiResponse.data.toEntity()
             emit(Resource.Success(allMatches))
             return@flow
@@ -455,17 +453,18 @@ class MatchesRepositoryImpl(
         }
     }
 
-    // used to get the match odds
+    /**
+     * Получить коэффициенты ставок для матча
+     *
+     * ВАЖНО: Используются только mock данные, т.к. ни один из sport-specific API
+     * не поддерживает получение коэффициентов. livescoreApi удалён
+     */
     override fun getOdds(id: String): Flow<Resource<OddsModel>> = flow {
         emit(Resource.Loading())
 
         try {
-            // Используем mock данные если API недоступен
-            val response = if (Constants.USE_MOCK_DATA) {
-                MockDataSource.getMockOdds(id)
-            } else {
-                livescoreApi.getOdds(id)
-            }
+            // Всегда используем mock данные, т.к. API для odds отсутствует
+            val response = MockDataSource.getMockOdds(id)
             val allStandings = response.data.toEntity()
             emit(Resource.Success(allStandings))
             return@flow
@@ -487,16 +486,18 @@ class MatchesRepositoryImpl(
         }
     }
 
+    /**
+     * Получить список лучших бомбардиров
+     *
+     * ВАЖНО: Используются только mock данные, т.к. ни один из sport-specific API
+     * не поддерживает получение списка бомбардиров. livescoreApi удалён
+     */
     override fun getScorers(): Flow<Resource<List<ScorersModel>>> = flow {
         emit(Resource.Loading())
 
         try {
-            // Используем mock данные если API недоступен
-            val response = if (Constants.USE_MOCK_DATA) {
-                MockDataSource.getMockScorers()
-            } else {
-                livescoreApi.getScorers()
-            }
+            // Всегда используем mock данные, т.к. API для scorers отсутствует
+            val response = MockDataSource.getMockScorers()
             val allScorers = response.data.map { it.toEntity() }
             emit(Resource.Success(allScorers))
             return@flow
@@ -626,17 +627,49 @@ class MatchesRepositoryImpl(
                     return@flow
                 }
 
-                // Для остальных видов спорта используем старый API
+                SportType.BASEBALL -> {
+                    // === Используем API-Baseball v1 для Baseball ===
+
+                    val gameId = id.toIntOrNull() ?: throw IllegalArgumentException("Invalid game ID: $id")
+
+                    // Получаем детальную информацию об игре через эндпоинт /games?id={id}
+                    val gameResponse = try {
+                        apiBaseballApi.getGameById(gameId)
+                    } catch (e: Exception) {
+                        emit(
+                            Resource.Error(
+                                message = "Failed to load Baseball game details: ${e.message}"
+                            )
+                        )
+                        return@flow
+                    }
+
+                    // Проверяем, что response содержит данные об игре
+                    if (gameResponse.response.isEmpty()) {
+                        emit(
+                            Resource.Error(
+                                message = "Baseball game not found (ID: $gameId)"
+                            )
+                        )
+                        return@flow
+                    }
+
+                    // Преобразуем GameResponse в MatchDetailsModel через маппер
+                    val game = gameResponse.response[0]
+                    val matchDetails = game.toMatchDetailsModel()
+
+                    emit(Resource.Success(matchDetails))
+                    return@flow
+                }
+
+                // Для остальных видов спорта используем MockDataSource
+                // т.к. их API не поддерживают получение детальной информации по ID матча
                 SportType.BASKETBALL,
                 SportType.HOCKEY,
-                SportType.BASEBALL,
                 SportType.VOLLEYBALL -> {
-                    // Используем существующий метод для старого API
-                    val apiResponse = if (Constants.USE_MOCK_DATA) {
-                        MockDataSource.getMockMatchDetails(id)
-                    } else {
-                        livescoreApi.getMatchDetails(id)
-                    }
+                    // Всегда используем mock данные, т.к. livescoreApi удалён
+                    // а sport-specific API (Basketball/Hockey/Volleyball) не имеют endpoint для match details
+                    val apiResponse = MockDataSource.getMockMatchDetails(id)
                     val matchDetails = apiResponse.data.toEntity()
                     emit(Resource.Success(matchDetails))
                     return@flow

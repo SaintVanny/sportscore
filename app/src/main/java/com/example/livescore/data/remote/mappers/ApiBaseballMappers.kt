@@ -123,7 +123,7 @@ private fun extractInningInfo(status: String, timer: String?): String {
  * @param country Страна проведения игры
  * @return HomeTeam с данными команды
  */
-private fun BaseballTeamDto.toHomeTeam(country: BaseballCountryDto): HomeTeam {
+fun BaseballTeamDto.toHomeTeam(country: BaseballCountryDto): HomeTeam {
     return HomeTeam(
         team_id = id,
         name = name,
@@ -147,7 +147,7 @@ private fun BaseballTeamDto.toHomeTeam(country: BaseballCountryDto): HomeTeam {
  * @param country Страна проведения игры
  * @return AwayTeam с данными команды
  */
-private fun BaseballTeamDto.toAwayTeam(country: BaseballCountryDto): AwayTeam {
+fun BaseballTeamDto.toAwayTeam(country: BaseballCountryDto): AwayTeam {
     return AwayTeam(
         team_id = id,
         name = name,

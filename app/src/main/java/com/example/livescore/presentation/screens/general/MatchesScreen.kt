@@ -108,7 +108,13 @@ fun MatchesScreen(
                         match = matches,
                         sportName = matchesState.selectedSport.displayName,
                         onItemClicked = {
-                            navController.navigate(Screen.MatchDetailsScreen.route + "/${matches.match_id}")
+                            // Передаём ID матча и тип спорта для правильного API запроса
+                            navController.navigate(
+                                Screen.MatchDetailsScreen.createRoute(
+                                    matchId = matches.match_id.toString(),
+                                    sportType = matchesState.selectedSport.name
+                                )
+                            )
                         }
                     )
                 }
@@ -125,7 +131,13 @@ fun MatchesScreen(
             LazyColumn(modifier = Modifier.fillMaxWidth()) {
                 items(displayUpcomingMatches) { matches ->
                     UpcomingMatchesItem(match = matches, onItemClicked = {
-                        navController.navigate(Screen.MatchDetailsScreen.route + "/${matches.match_id}")
+                        // Передаём ID матча и тип спорта для правильного API запроса
+                        navController.navigate(
+                            Screen.MatchDetailsScreen.createRoute(
+                                matchId = matches.match_id.toString(),
+                                sportType = matchesState.selectedSport.name
+                            )
+                        )
                     })
                 }
             }

@@ -55,8 +55,22 @@ class MatchDetailsViewModel @Inject constructor(
     val selectedEntity: State<FavouriteEntity?> = _selectedEntity
 
     init {
+        // Получаем ID матча из navigation arguments
         savedStateHandle.get<String>(Constants.PARAM_MATCH_ID)?.let { match ->
             currentMatchId = match
+
+            // Получаем тип спорта из navigation arguments
+            savedStateHandle.get<String>(Constants.PARAM_SPORT_TYPE)?.let { sportTypeString ->
+                try {
+                    // Преобразуем строку в SportType enum
+                    currentSportType = SportType.valueOf(sportTypeString)
+                } catch (e: IllegalArgumentException) {
+                    // Если не удалось распарсить, используем дефолтное значение SOCCER
+                    currentSportType = SportType.SOCCER
+                }
+            }
+
+            // Загружаем детали матча с правильным типом спорта
             getMatchDetails(match)
         }
     }
@@ -145,10 +159,25 @@ class MatchDetailsViewModel @Inject constructor(
 
     /**
      * Проверяет, идет ли матч в данный момент
-     * status_code: 1 = первый тайм, 2 = второй тайм
+     *
+     * Для Soccer/Football:
+     * - status_code: 1 = первый тайм, 2 = второй тайм
+     *
+     * Для Baseball:
+     * - status_code: 1 = live (любой иннинг IN1-IN9)
+     * - В Baseball все live иннинги мапятся в status_code = 1
+     *
+     * @param statusCode Код статуса матча
+     * @return true если матч идёт в данный момент
      */
     private fun isMatchLive(statusCode: Int?): Boolean {
-        return statusCode == 1 || statusCode == 2
+        return when (currentSportType) {
+            SportType.SOCCER -> statusCode == 1 || statusCode == 2  // 1st/2nd half
+            SportType.BASEBALL -> statusCode == 1  // IN1-IN9 (все иннинги = 1)
+            SportType.BASKETBALL -> statusCode == 1 || statusCode == 2  // Quarters/Halves
+            SportType.HOCKEY -> statusCode == 1 || statusCode == 2  // Periods
+            SportType.VOLLEYBALL -> statusCode == 1  // Sets in progress
+        }
     }
 
     private fun getOdds(id: String) {

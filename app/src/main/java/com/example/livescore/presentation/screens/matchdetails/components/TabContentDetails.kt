@@ -38,6 +38,11 @@ import com.example.livescore.data.remote.dto.matchdetails.MatchEvent
 import com.example.livescore.domain.models.FavouriteEntity
 import com.example.livescore.domain.models.MatchDetailsModel
 import com.example.livescore.ui.theme.SpAtkColor
+import com.example.livescore.data.remote.dto.apibaseball.BaseballScoresDto
+import com.example.livescore.data.remote.dto.apibaseball.BaseballTeamsDto
+import com.example.livescore.data.remote.dto.apibaseball.BaseballTeamDto
+import com.example.livescore.data.remote.dto.apibaseball.BaseballTeamScoreDto
+import com.example.livescore.data.remote.dto.apibaseball.StatusDto
 
 @Composable
 fun TabScreenOne(
@@ -96,6 +101,7 @@ fun TabScreenOne(
 
                         Column(modifier = Modifier.fillMaxSize()) {
                             Column(modifier = Modifier.align(Alignment.Start)) {
+                                // Голы (Soccer/Hockey/Basketball)
                                 if (item.type == "goal") {
                                     Row(modifier = Modifier.padding(start = 16.dp, top = 8.dp)) {
                                         Text(
@@ -148,6 +154,49 @@ fun TabScreenOne(
                                                         fontSize = 12.sp
                                                 )
                                             }
+                                        }
+                                    }
+                                }
+
+                                // Раны (Baseball)
+                                if (item.type == "run") {
+                                    Row(modifier = Modifier.padding(start = 16.dp, top = 8.dp)) {
+                                        // Отображаем номер иннинга вместо минуты
+                                        Text(
+                                                text = "Inn ${item.minute}",
+                                                fontWeight = FontWeight.Bold,
+                                                modifier = Modifier.align(Alignment.CenterVertically),
+                                                fontSize = 15.sp
+                                        )
+
+                                        Spacer(modifier = Modifier.width(10.dp))
+
+                                        // Иконка бейсбольного мяча
+                                        Image(
+                                                painter = painterResource(id = R.drawable.reggae),
+                                                modifier = Modifier
+                                                        .height(38.dp)
+                                                        .width(38.dp)
+                                                        .padding(10.dp)
+                                                        .align(Alignment.CenterVertically),
+                                                contentDescription = "",
+                                                colorFilter = ColorFilter.tint(Color(0xFF2196F3))  // Синий цвет для Baseball
+                                        )
+
+                                        Spacer(modifier = Modifier.width(4.dp))
+
+                                        Column(modifier = Modifier.align(Alignment.CenterVertically)) {
+                                            Text(
+                                                    text = item.player_name,  // Название команды
+                                                    fontWeight = FontWeight.Bold,
+                                                    fontSize = 14.sp,
+                                                    color = Color.Black
+                                            )
+                                            Text(
+                                                    text = item.result,  // "Run scored" или "2 runs scored"
+                                                    color = Color.Gray,
+                                                    fontSize = 12.sp
+                                            )
                                         }
                                     }
                                 }
@@ -403,6 +452,7 @@ fun TabScreenOne(
                                         .fillMaxSize()
                         ) {
                             Column(modifier = Modifier.align(Alignment.End)) {
+                                // Голы (Soccer/Hockey/Basketball)
                                 if (item.type == "goal") {
                                     Row(modifier = Modifier.padding(end = 16.dp, top = 8.dp)) {
 
@@ -453,6 +503,50 @@ fun TabScreenOne(
 
                                         Text(
                                                 text = item.minute.toString(),
+                                                fontWeight = FontWeight.Bold,
+                                                modifier = Modifier.align(Alignment.CenterVertically),
+                                                fontSize = 15.sp
+                                        )
+                                    }
+                                }
+
+                                // Раны (Baseball)
+                                if (item.type == "run") {
+                                    Row(modifier = Modifier.padding(end = 16.dp, top = 8.dp)) {
+
+                                        Column(modifier = Modifier.align(Alignment.CenterVertically)) {
+                                            Text(
+                                                    text = item.player_name,  // Название команды
+                                                    fontWeight = FontWeight.Bold,
+                                                    fontSize = 14.sp,
+                                                    color = Color.Black
+                                            )
+                                            Text(
+                                                    text = item.result,  // "Run scored" или "2 runs scored"
+                                                    color = Color.Gray,
+                                                    fontSize = 12.sp
+                                            )
+                                        }
+
+                                        Spacer(modifier = Modifier.width(4.dp))
+
+                                        // Иконка бейсбольного мяча
+                                        Image(
+                                                painter = painterResource(id = R.drawable.reggae),
+                                                modifier = Modifier
+                                                        .height(38.dp)
+                                                        .width(38.dp)
+                                                        .padding(10.dp)
+                                                        .align(Alignment.CenterVertically),
+                                                contentDescription = "",
+                                                colorFilter = ColorFilter.tint(Color(0xFF2196F3))  // Синий цвет для Baseball
+                                        )
+
+                                        Spacer(modifier = Modifier.width(10.dp))
+
+                                        // Отображаем номер иннинга вместо минуты
+                                        Text(
+                                                text = "Inn ${item.minute}",
                                                 fontWeight = FontWeight.Bold,
                                                 modifier = Modifier.align(Alignment.CenterVertically),
                                                 fontSize = 15.sp
@@ -895,6 +989,9 @@ fun TabScreenTwo(
 
 @Composable
 fun TabScreenThree(tabName: String, stata: MatchDetailsModel) {
+    // Определяем тип спорта по событиям (Baseball события имеют type = "run")
+    val isBaseball = stata.match_events?.any { it.type == "run" } == true
+
     Card(
             modifier = Modifier
                     .padding(6.dp)
@@ -904,7 +1001,7 @@ fun TabScreenThree(tabName: String, stata: MatchDetailsModel) {
 
             ) {
         // Проверяем, доступна ли статистика
-        if (stata.match_statistics.isEmpty()) {
+        if (stata.match_statistics.isNullOrEmpty()) {
             // Показываем сообщение о недоступности статистики
             Column(
                 modifier = Modifier
@@ -927,7 +1024,38 @@ fun TabScreenThree(tabName: String, stata: MatchDetailsModel) {
                     textAlign = TextAlign.Center
                 )
             }
+        } else if (isBaseball) {
+            // === Отображаем Baseball статистику (таблица иннингов) ===
+            Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Top,
+                    modifier = Modifier
+                            .fillMaxSize()
+                            .verticalScroll(rememberScrollState())
+                            .padding(8.dp)
+            ) {
+                // Восстанавливаем Baseball данные из MatchDetailsModel
+                val baseballData = reconstructBaseballDataFromMatchDetails(stata)
+
+                if (baseballData != null) {
+                    BaseballInningsTable(
+                        scores = baseballData.scores,
+                        teams = baseballData.teams,
+                        status = baseballData.status
+                    )
+                } else {
+                    // Fallback если не удалось восстановить данные
+                    Text(
+                        text = "Ошибка отображения Baseball статистики",
+                        fontSize = 14.sp,
+                        color = Color.Gray,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(16.dp)
+                    )
+                }
+            }
         } else {
+            // === Отображаем Soccer статистику (стандартная) ===
             Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Top,
@@ -937,10 +1065,10 @@ fun TabScreenThree(tabName: String, stata: MatchDetailsModel) {
 
             ) {
                 // Владение мячом - самый важный показатель
-                if (stata.match_statistics.size >= 2) {
+                if (stata.match_statistics?.size ?: 0 >= 2) {
                     BallPossessionBar(
-                        homePossession = stata.match_statistics[0].possessionpercent,
-                        awayPossession = stata.match_statistics[1].possessionpercent
+                        homePossession = stata.match_statistics?.getOrNull(0)?.possessionpercent ?: 0,
+                        awayPossession = stata.match_statistics?.getOrNull(1)?.possessionpercent ?: 0
                     )
                 }
                 Spacer(modifier = Modifier.height(8.dp))
@@ -968,13 +1096,118 @@ fun TabScreenThree(tabName: String, stata: MatchDetailsModel) {
     }
 }
 
+/**
+ * Вспомогательные данные для восстановления Baseball информации
+ */
+private data class BaseballDisplayData(
+    val scores: BaseballScoresDto?,
+    val teams: BaseballTeamsDto,
+    val status: StatusDto
+)
+
+/**
+ * Восстанавливает Baseball данные из MatchDetailsModel
+ *
+ * При маппинге GameResponse в MatchDetailsModel мы "упаковали" Baseball данные
+ * в стандартные поля. Теперь распаковываем их обратно для отображения.
+ *
+ * Маппинг обратной конвертации:
+ * - match_statistics[].goals → scores.total (общий счёт)
+ * - match_events[] с type="run" → используем для восстановления innings
+ * - home_team/away_team → BaseballTeamsDto
+ * - status → StatusDto
+ *
+ * @return BaseballDisplayData или null если не удалось восстановить
+ */
+private fun reconstructBaseballDataFromMatchDetails(match: MatchDetailsModel): BaseballDisplayData? {
+    try {
+        // Получаем статистику для обеих команд
+        val homeStats = match.match_statistics?.getOrNull(0) ?: return null
+        val awayStats = match.match_statistics?.getOrNull(1) ?: return null
+
+        // Восстанавливаем счёт по иннингам из событий
+        val homeInnings = mutableMapOf<String, Int?>()
+        val awayInnings = mutableMapOf<String, Int?>()
+
+        match.match_events?.forEach { event ->
+            if (event.type == "run") {
+                val inningStr = event.minute.toString()
+                // Извлекаем количество ранов из result ("Run scored" или "2 runs scored")
+                val runs = when {
+                    event.result.startsWith("Run scored") -> 1
+                    else -> event.result.split(" ").firstOrNull()?.toIntOrNull() ?: 0
+                }
+
+                if (event.team_id == match.home_team?.team_id) {
+                    homeInnings[inningStr] = runs
+                } else {
+                    awayInnings[inningStr] = runs
+                }
+            }
+        }
+
+        // Создаём BaseballScoresDto
+        val scores = BaseballScoresDto(
+            home = BaseballTeamScoreDto(
+                innings = homeInnings,
+                total = homeStats.goals  // goals используется для хранения runs
+            ),
+            away = BaseballTeamScoreDto(
+                innings = awayInnings,
+                total = awayStats.goals
+            )
+        )
+
+        // Создаём BaseballTeamsDto
+        val teams = BaseballTeamsDto(
+            home = BaseballTeamDto(
+                id = match.home_team?.team_id ?: 0,
+                name = match.home_team?.name ?: "",
+                logo = match.home_team?.logo
+            ),
+            away = BaseballTeamDto(
+                id = match.away_team?.team_id ?: 0,
+                name = match.away_team?.name ?: "",
+                logo = match.away_team?.logo
+            )
+        )
+
+        // Создаём StatusDto
+        val status = StatusDto(
+            long = match.status ?: "Unknown",
+            short = when (match.status_code) {
+                0 -> "NS"  // Not Started
+                1 -> "IN${match.minute ?: 1}"  // Inning X (live)
+                3 -> "FT"  // Finished
+                else -> "NS"
+            },
+            timer = when (match.status_code) {
+                1 -> "Inning ${match.minute ?: 1}"  // "Inning 5" для live
+                else -> null  // null для NS/FT
+            }
+        )
+
+        return BaseballDisplayData(
+            scores = scores,
+            teams = teams,
+            status = status
+        )
+    } catch (e: Exception) {
+        return null
+    }
+}
+
 @Composable
 fun PokemonBaseStats(
     pokemonInfo: MatchDetailsModel,
     animDelayPerItem: Int = 100
 ) {
+    // Проверяем, что статистика доступна
+    val statistics = pokemonInfo.match_statistics
+    if (statistics.isNullOrEmpty()) return
+
     val maxBaseStat = remember {
-        pokemonInfo.match_statistics.maxOf { it.shots_on_target }
+        statistics.maxOf { it.shots_on_target }
     }
     Column(
             modifier = Modifier.fillMaxWidth()
@@ -991,8 +1224,8 @@ fun PokemonBaseStats(
                 modifier = Modifier.align(Alignment.CenterHorizontally),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            for (i in pokemonInfo.match_statistics.indices) {
-                val stat = pokemonInfo.match_statistics[i]
+            for (i in statistics.indices) {
+                val stat = statistics[i]
                 PokemonStat(
                         statName = "Shots on target",
                         statValue = stat.shots_on_target,
@@ -1075,8 +1308,11 @@ fun AttacksAnimation(
     pokemonInfo: MatchDetailsModel,
     animDelayPerItem: Int = 100
 ) {
+    val statistics = pokemonInfo.match_statistics
+    if (statistics.isNullOrEmpty()) return
+
     val maxBaseStat = remember {
-        pokemonInfo.match_statistics.maxOf { it.attacks }
+        statistics.maxOf { it.attacks }
     }
     Column(
             modifier = Modifier.fillMaxWidth()
@@ -1093,8 +1329,8 @@ fun AttacksAnimation(
                 modifier = Modifier.align(Alignment.CenterHorizontally),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            for (i in pokemonInfo.match_statistics.indices) {
-                val stat = pokemonInfo.match_statistics[i]
+            for (i in statistics.indices) {
+                val stat = statistics[i]
                 PokemonStat(
                         statName = "",
                         statValue = stat.attacks,
@@ -1113,8 +1349,11 @@ fun BallSafeAnimation(
     pokemonInfo: MatchDetailsModel,
     animDelayPerItem: Int = 100
 ) {
+    val statistics = pokemonInfo.match_statistics
+    if (statistics.isNullOrEmpty()) return
+
     val maxBaseStat = remember {
-        pokemonInfo.match_statistics.maxOf { it.ball_safe }
+        statistics.maxOf { it.ball_safe }
     }
     Column(
             modifier = Modifier.fillMaxWidth()
@@ -1131,8 +1370,8 @@ fun BallSafeAnimation(
                 modifier = Modifier.align(Alignment.CenterHorizontally),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            for (i in pokemonInfo.match_statistics.indices) {
-                val stat = pokemonInfo.match_statistics[i]
+            for (i in statistics.indices) {
+                val stat = statistics[i]
                 PokemonStat(
                         statName = "",
                         statValue = stat.ball_safe,
@@ -1151,8 +1390,11 @@ fun CornersAnimation(
     pokemonInfo: MatchDetailsModel,
     animDelayPerItem: Int = 100
 ) {
+    val statistics = pokemonInfo.match_statistics
+    if (statistics.isNullOrEmpty()) return
+
     val maxBaseStat = remember {
-        pokemonInfo.match_statistics.maxOf { it.corners }
+        statistics.maxOf { it.corners }
     }
     Column(
             modifier = Modifier.fillMaxWidth()
@@ -1169,8 +1411,8 @@ fun CornersAnimation(
                 modifier = Modifier.align(Alignment.CenterHorizontally),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            for (i in pokemonInfo.match_statistics.indices) {
-                val stat = pokemonInfo.match_statistics[i]
+            for (i in statistics.indices) {
+                val stat = statistics[i]
                 PokemonStat(
                         statName = "",
                         statValue = stat.corners,
@@ -1189,8 +1431,11 @@ fun DangerousAttacksAnimation(
     pokemonInfo: MatchDetailsModel,
     animDelayPerItem: Int = 100
 ) {
+    val statistics = pokemonInfo.match_statistics
+    if (statistics.isNullOrEmpty()) return
+
     val maxBaseStat = remember {
-        pokemonInfo.match_statistics.maxOf { it.dangerous_attacks }
+        statistics.maxOf { it.dangerous_attacks }
     }
     Column(
             modifier = Modifier.fillMaxWidth()
@@ -1207,8 +1452,8 @@ fun DangerousAttacksAnimation(
                 modifier = Modifier.align(Alignment.CenterHorizontally),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            for (i in pokemonInfo.match_statistics.indices) {
-                val stat = pokemonInfo.match_statistics[i]
+            for (i in statistics.indices) {
+                val stat = statistics[i]
                 PokemonStat(
                         statName = "",
                         statValue = stat.dangerous_attacks,
@@ -1227,8 +1472,11 @@ fun FoulsAnimation(
     pokemonInfo: MatchDetailsModel,
     animDelayPerItem: Int = 100
 ) {
+    val statistics = pokemonInfo.match_statistics
+    if (statistics.isNullOrEmpty()) return
+
     val maxBaseStat = remember {
-        pokemonInfo.match_statistics.maxOf { it.fouls }
+        statistics.maxOf { it.fouls }
     }
     Column(
             modifier = Modifier.fillMaxWidth()
@@ -1245,8 +1493,8 @@ fun FoulsAnimation(
                 modifier = Modifier.align(Alignment.CenterHorizontally),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            for (i in pokemonInfo.match_statistics.indices) {
-                val stat = pokemonInfo.match_statistics[i]
+            for (i in statistics.indices) {
+                val stat = statistics[i]
                 PokemonStat(
                         statName = "",
                         statValue = stat.fouls,
@@ -1265,8 +1513,11 @@ fun FreeKickAnimation(
     pokemonInfo: MatchDetailsModel,
     animDelayPerItem: Int = 100
 ) {
+    val statistics = pokemonInfo.match_statistics
+    if (statistics.isNullOrEmpty()) return
+
     val maxBaseStat = remember {
-        pokemonInfo.match_statistics.maxOf { it.free_kick }
+        statistics.maxOf { it.free_kick }
     }
     Column(
             modifier = Modifier.fillMaxWidth()
@@ -1283,8 +1534,8 @@ fun FreeKickAnimation(
                 modifier = Modifier.align(Alignment.CenterHorizontally),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            for (i in pokemonInfo.match_statistics.indices) {
-                val stat = pokemonInfo.match_statistics[i]
+            for (i in statistics.indices) {
+                val stat = statistics[i]
                 PokemonStat(
                         statName = "",
                         statValue = stat.free_kick,
@@ -1303,8 +1554,11 @@ fun GoalAttemptsAnimation(
     pokemonInfo: MatchDetailsModel,
     animDelayPerItem: Int = 100
 ) {
+    val statistics = pokemonInfo.match_statistics
+    if (statistics.isNullOrEmpty()) return
+
     val maxBaseStat = remember {
-        pokemonInfo.match_statistics.maxOf { it.goal_attempts }
+        statistics.maxOf { it.goal_attempts }
     }
     Column(
             modifier = Modifier.fillMaxWidth()
@@ -1321,8 +1575,8 @@ fun GoalAttemptsAnimation(
                 modifier = Modifier.align(Alignment.CenterHorizontally),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            for (i in pokemonInfo.match_statistics.indices) {
-                val stat = pokemonInfo.match_statistics[i]
+            for (i in statistics.indices) {
+                val stat = statistics[i]
                 PokemonStat(
                         statName = "",
                         statValue = stat.goal_attempts,
@@ -1341,8 +1595,11 @@ fun GoalKickAnimation(
     pokemonInfo: MatchDetailsModel,
     animDelayPerItem: Int = 100
 ) {
+    val statistics = pokemonInfo.match_statistics
+    if (statistics.isNullOrEmpty()) return
+
     val maxBaseStat = remember {
-        pokemonInfo.match_statistics.maxOf { it.goal_kick }
+        statistics.maxOf { it.goal_kick }
     }
     Column(
             modifier = Modifier.fillMaxWidth()
@@ -1359,8 +1616,8 @@ fun GoalKickAnimation(
                 modifier = Modifier.align(Alignment.CenterHorizontally),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            for (i in pokemonInfo.match_statistics.indices) {
-                val stat = pokemonInfo.match_statistics[i]
+            for (i in statistics.indices) {
+                val stat = statistics[i]
                 PokemonStat(
                         statName = "",
                         statValue = stat.goal_kick,
@@ -1379,8 +1636,11 @@ fun GoalsAnimation(
     pokemonInfo: MatchDetailsModel,
     animDelayPerItem: Int = 100
 ) {
+    val statistics = pokemonInfo.match_statistics
+    if (statistics.isNullOrEmpty()) return
+
     val maxBaseStat = remember {
-        pokemonInfo.match_statistics.maxOf { it.goals }
+        statistics.maxOf { it.goals }
     }
     Column(
             modifier = Modifier.fillMaxWidth()
@@ -1397,8 +1657,8 @@ fun GoalsAnimation(
                 modifier = Modifier.align(Alignment.CenterHorizontally),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            for (i in pokemonInfo.match_statistics.indices) {
-                val stat = pokemonInfo.match_statistics[i]
+            for (i in statistics.indices) {
+                val stat = statistics[i]
                 PokemonStat(
                         statName = "",
                         statValue = stat.goals,

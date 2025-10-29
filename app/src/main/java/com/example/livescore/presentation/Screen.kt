@@ -17,5 +17,18 @@ package com.example.livescore.presentation
 
 sealed class Screen(val route: String) {
     object MatchScreen : Screen("match_screen")
-    object MatchDetailsScreen : Screen("match_details_screen")
+    object MatchDetailsScreen : Screen("match_details_screen") {
+        /**
+         * Константы для параметров навигации
+         */
+        const val PARAM_MATCH_ID = "id"
+        const val PARAM_SPORT_TYPE = "sportType"
+
+        /**
+         * Построить маршрут для навигации с ID матча и типом спорта
+         */
+        fun createRoute(matchId: String, sportType: String): String {
+            return "$route/$matchId/$sportType"
+        }
+    }
 }

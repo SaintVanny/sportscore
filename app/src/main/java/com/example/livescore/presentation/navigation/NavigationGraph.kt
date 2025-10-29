@@ -9,6 +9,11 @@ import com.example.livescore.presentation.screens.matchdetails.MatchDetailsScree
 import com.example.livescore.presentation.screens.general.MatchesScreen
 import com.example.livescore.presentation.screens.favourites.components.ScorersScreen
 
+/**
+ * Граф навигации приложения
+ *
+ * Определяет все маршруты навигации и связывает их с composable экранами
+ */
 @Composable
 fun NavigationGraph(navController: NavHostController) {
     NavHost(navController, startDestination = BottomNavItem.General.screen_route) {
@@ -18,8 +23,17 @@ fun NavigationGraph(navController: NavHostController) {
         composable(BottomNavItem.Favourites.screen_route) {
             ScorersScreen()
         }
+        /**
+         * Маршрут для экрана детальной информации о матче
+         *
+         * Параметры:
+         * - id: ID матча
+         * - sportType: Тип спорта (SOCCER, BASKETBALL, HOCKEY, BASEBALL, VOLLEYBALL)
+         *
+         * Формат: "match_details_screen/{id}/{sportType}"
+         */
         composable(
-            route = Screen.MatchDetailsScreen.route + "/{id}"
+            route = Screen.MatchDetailsScreen.route + "/{${Screen.MatchDetailsScreen.PARAM_MATCH_ID}}/{${Screen.MatchDetailsScreen.PARAM_SPORT_TYPE}}"
         ) {
             MatchDetailsScreen()
         }
