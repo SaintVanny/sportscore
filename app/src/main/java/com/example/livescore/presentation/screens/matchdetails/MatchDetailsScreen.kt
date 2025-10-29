@@ -82,7 +82,14 @@ fun MatchDetailsScreen(
                                     .padding(top = 6.dp)
                             ) {
                                 Text(
-                                    text = "Soccer",
+                                    text = when (matchesState.sportType) {
+                                        com.example.livescore.domain.models.SportType.BASKETBALL -> "Basketball"
+                                        com.example.livescore.domain.models.SportType.BASEBALL -> "Baseball"
+                                        com.example.livescore.domain.models.SportType.HOCKEY -> "Hockey"
+                                        com.example.livescore.domain.models.SportType.VOLLEYBALL -> "Volleyball"
+                                        com.example.livescore.domain.models.SportType.SOCCER -> "Soccer"
+                                        null -> "Sports"  // Fallback если тип не определен
+                                    },
                                     fontSize = 22.sp,
                                     color = Color.White,
                                     fontWeight = FontWeight.Bold

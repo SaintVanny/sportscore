@@ -55,4 +55,30 @@ interface ApiBasketballApi {
         @Query("team") teamId: Int,
         @Query("season") season: String
     ): ApiBasketballResponse
+
+    /**
+     * Получить детальную информацию об игре по ID
+     *
+     * Используется для экрана детальной информации о матче.
+     * Возвращает полную информацию включая:
+     * - Счёт по четвертям (quarter_1-4, over_time, total)
+     * - Статус игры (NS, Q1-Q4, HT, OT, FT)
+     * - Информацию о командах, лиге, стадионе
+     *
+     * @param gameId Уникальный ID игры (например, 469543)
+     * @return Ответ с детальной информацией об игре
+     *
+     * Endpoint: GET /games?id=469543
+     *
+     * Пример использования:
+     * ```
+     * val gameResponse = apiBasketballApi.getGameById(469543)
+     * val game = gameResponse.response.firstOrNull()
+     * val matchDetails = game?.toMatchDetailsModel()
+     * ```
+     */
+    @GET("games")
+    suspend fun getGameById(
+        @Query("id") gameId: Int
+    ): ApiBasketballResponse
 }

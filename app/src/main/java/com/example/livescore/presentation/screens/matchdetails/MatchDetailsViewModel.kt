@@ -89,7 +89,10 @@ class MatchDetailsViewModel @Inject constructor(
         getMatchDetailsUseCase(id, currentSportType).onEach { result ->
             when (result) {
                 is Resource.Success -> {
-                    _state.value = MatchDetailsState(matchdetails = result.data)
+                    _state.value = MatchDetailsState(
+                        matchdetails = result.data,
+                        sportType = currentSportType  // Передаём тип спорта в State для UI
+                    )
 
                     // Запускаем live-обновления для матчей в процессе
                     result.data?.let { match ->
@@ -102,12 +105,16 @@ class MatchDetailsViewModel @Inject constructor(
                 }
                 is Resource.Error -> {
                     _state.value = MatchDetailsState(
-                        error = result.message ?: "An unexpected error occured"
+                        error = result.message ?: "An unexpected error occured",
+                        sportType = currentSportType  // Сохраняем тип спорта даже при ошибке
                     )
                     stopLiveUpdates()
                 }
                 is Resource.Loading -> {
-                    _state.value = MatchDetailsState(isLoading = true)
+                    _state.value = MatchDetailsState(
+                        isLoading = true,
+                        sportType = currentSportType  // Показываем тип спорта во время загрузки
+                    )
                 }
             }
         }.launchIn(viewModelScope)

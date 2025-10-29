@@ -9,7 +9,7 @@ import com.example.livescore.data.remote.mappers.toDataModel
 import com.example.livescore.data.remote.mappers.toMatchStatistics
 import com.example.livescore.data.remote.mappers.toMatchEvents
 import com.example.livescore.data.remote.mappers.toLineups
-import com.example.livescore.data.remote.mappers.toMatchDetailsModel
+import com.example.livescore.data.remote.mappers.toMatchDetailsModel  // Soccer, Baseball & Basketball mappers
 import com.example.livescore.data.remote.dto.matchdetails.MatchStatistic
 import com.example.livescore.data.remote.dto.matchdetails.MatchEvent
 import com.example.livescore.data.remote.dto.matchdetails.Lineup
@@ -662,13 +662,47 @@ class MatchesRepositoryImpl(
                     return@flow
                 }
 
-                // Для остальных видов спорта используем MockDataSource
-                // т.к. их API не поддерживают получение детальной информации по ID матча
-                SportType.BASKETBALL,
+                SportType.BASKETBALL -> {
+                    // === Используем API-Basketball v1 для Basketball ===
+
+                    val gameId = id.toIntOrNull() ?: throw IllegalArgumentException("Invalid game ID: $id")
+
+                    // Получаем детальную информацию об игре через эндпоинт /games?id={id}
+                    val gameResponse = try {
+                        apiBasketballApi.getGameById(gameId)
+                    } catch (e: Exception) {
+                        emit(
+                            Resource.Error(
+                                message = "Failed to load Basketball game details: ${e.message}"
+                            )
+                        )
+                        return@flow
+                    }
+
+                    // Проверяем, что response содержит данные об игре
+                    if (gameResponse.response.isEmpty()) {
+                        emit(
+                            Resource.Error(
+                                message = "Basketball game not found (ID: $gameId)"
+                            )
+                        )
+                        return@flow
+                    }
+
+                    // Преобразуем GameResponse в MatchDetailsModel через маппер
+                    val game = gameResponse.response[0]
+                    val matchDetails = game.toMatchDetailsModel()
+
+                    emit(Resource.Success(matchDetails))
+                    return@flow
+                }
+
+                // Для Hockey и Volleyball пока используем MockDataSource
+                // т.к. их API не имеют endpoint для детальной информации о матче
                 SportType.HOCKEY,
                 SportType.VOLLEYBALL -> {
                     // Всегда используем mock данные, т.к. livescoreApi удалён
-                    // а sport-specific API (Basketball/Hockey/Volleyball) не имеют endpoint для match details
+                    // а sport-specific API (Hockey/Volleyball) не имеют endpoint для match details
                     val apiResponse = MockDataSource.getMockMatchDetails(id)
                     val matchDetails = apiResponse.data.toEntity()
                     emit(Resource.Success(matchDetails))
