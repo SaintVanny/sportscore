@@ -1,6 +1,8 @@
 package com.example.livescore.data.remote.api
 
 import com.example.livescore.data.remote.dto.apivolleyball.ApiVolleyballResponse
+import com.example.livescore.data.remote.dto.apivolleyball.ApiVolleyballStandingsResponse
+import com.example.livescore.data.remote.dto.apivolleyball.ApiVolleyballTeamStatsResponse
 import retrofit2.http.GET
 import retrofit2.http.Query
 
@@ -83,4 +85,68 @@ interface ApiVolleyballApi {
     suspend fun getGameById(
         @Query("id") gameId: Int
     ): ApiVolleyballResponse
+
+    /**
+     * Получить историю личных встреч двух команд (Head-to-Head)
+     *
+     * GET /games/h2h?h2h=teamId1-teamId2
+     *
+     * Возвращает список предыдущих матчей между двумя командами
+     *
+     * @param h2h Строка формата "teamId1-teamId2" (например, "119-120")
+     * @return ApiVolleyballResponse с историей встреч
+     *
+     * Пример ответа содержит список GameResponse с предыдущими матчами команд
+     */
+    @GET("games/h2h")
+    suspend fun getHeadToHead(
+        @Query("h2h") h2h: String
+    ): ApiVolleyballResponse
+
+    /**
+     * Получить турнирную таблицу лиги/турнира
+     *
+     * GET /standings?league=3&season=2021
+     *
+     * Возвращает турнирную таблицу для указанной лиги и сезона
+     *
+     * @param league ID лиги (integer)
+     * @param season Сезон (4 символа, например "2021")
+     * @return ApiVolleyballStandingsResponse с турнирной таблицей
+     *
+     * Пример структуры ответа:
+     * {
+     *   "get": "standings",
+     *   "parameters": {"league": "3", "season": "2021"},
+     *   "results": 1,
+     *   "response": [...]
+     * }
+     */
+    @GET("standings")
+    suspend fun getStandings(
+        @Query("league") league: Int,
+        @Query("season") season: String
+    ): ApiVolleyballStandingsResponse
+
+    /**
+     * Получить статистику команды в лиге за сезон
+     *
+     * GET /teams/statistics?league=3&season=2021&team=119
+     *
+     * Возвращает детальную статистику команды в конкретной лиге/сезоне
+     *
+     * @param league ID лиги (integer)
+     * @param season Сезон (4 символа, например "2021")
+     * @param team ID команды (integer)
+     * @return ApiVolleyballTeamStatsResponse со статистикой команды
+     *
+     * Включает данные о сыгранных матчах, победах, поражениях,
+     * сетах, очках и другую статистику
+     */
+    @GET("teams/statistics")
+    suspend fun getTeamStatistics(
+        @Query("league") league: Int,
+        @Query("season") season: String,
+        @Query("team") team: Int
+    ): ApiVolleyballTeamStatsResponse
 }

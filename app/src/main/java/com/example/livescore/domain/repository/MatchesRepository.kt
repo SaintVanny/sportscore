@@ -34,4 +34,32 @@ interface MatchesRepository {
      * которые ещё не начались (NS) или были отменены
      */
     fun getMatchDetailsWithSport(id: String, sportType: SportType): Flow<Resource<MatchDetailsModel>>
+
+    /**
+     * Получить историю личных встреч двух команд в волейболе (Head-to-Head)
+     *
+     * @param teamId1 ID первой команды
+     * @param teamId2 ID второй команды
+     * @return Flow с списком предыдущих матчей между командами
+     */
+    fun getVolleyballHeadToHead(teamId1: Int, teamId2: Int): Flow<Resource<List<DataModel>>>
+
+    /**
+     * Получить турнирную таблицу волейбольной лиги
+     *
+     * @param leagueId ID лиги
+     * @param season Сезон (формат "2021")
+     * @return Flow с турнирной таблицей (может содержать несколько групп)
+     */
+    fun getVolleyballStandings(leagueId: Int, season: String): Flow<Resource<List<VolleyballStandingsGroup>>>
+
+    /**
+     * Получить статистику команды в волейбольной лиге за сезон
+     *
+     * @param leagueId ID лиги
+     * @param season Сезон (формат "2021")
+     * @param teamId ID команды
+     * @return Flow со статистикой команды
+     */
+    fun getVolleyballTeamStats(leagueId: Int, season: String, teamId: Int): Flow<Resource<VolleyballTeamStatsModel>>
 }

@@ -10,6 +10,8 @@ import com.example.livescore.data.remote.mappers.toMatchStatistics
 import com.example.livescore.data.remote.mappers.toMatchEvents
 import com.example.livescore.data.remote.mappers.toLineups
 import com.example.livescore.data.remote.mappers.toMatchDetailsModel  // Soccer, Baseball & Basketball mappers
+import com.example.livescore.data.remote.mappers.toVolleyballStandingModels
+import com.example.livescore.data.remote.mappers.toVolleyballTeamStatsModel
 import com.example.livescore.data.remote.dto.matchdetails.MatchStatistic
 import com.example.livescore.data.remote.dto.matchdetails.MatchEvent
 import com.example.livescore.data.remote.dto.matchdetails.Lineup
@@ -791,6 +793,91 @@ class MatchesRepositoryImpl(
                 )
             )
             return@flow
+        }
+    }
+
+    /**
+     * Получить историю личных встреч двух команд в волейболе
+     */
+    override fun getVolleyballHeadToHead(teamId1: Int, teamId2: Int): Flow<Resource<List<DataModel>>> = flow {
+        emit(Resource.Loading())
+
+        try {
+            val h2hParam = "$teamId1-$teamId2"
+            val response = apiVolleyballApi.getHeadToHead(h2hParam)
+
+            if (response.response.isEmpty()) {
+                emit(Resource.Error(message = "No H2H data found for teams $teamId1 and $teamId2"))
+                return@flow
+            }
+
+            val matches = response.response.map { it.toDataModel() }
+            emit(Resource.Success(matches))
+        } catch (exception: IOException) {
+            emit(Resource.Error(message = "Connection Lost"))
+        } catch (exception: HttpException) {
+            exception.response()?.errorBody()?.close()
+            emit(Resource.Error(message = exception.message()))
+        } catch (exception: Exception) {
+            emit(Resource.Error(message = "Error: ${exception.message}"))
+        }
+    }
+
+    /**
+     * Получить турнирную таблицу волейбольной лиги
+     */
+    override fun getVolleyballStandings(leagueId: Int, season: String): Flow<Resource<List<VolleyballStandingsGroup>>> = flow {
+        emit(Resource.Loading())
+
+        try {
+            val response = apiVolleyballApi.getStandings(leagueId, season)
+
+            if (response.response.isEmpty()) {
+                emit(Resource.Error(message = "No standings data found for league $leagueId, season $season"))
+                return@flow
+            }
+
+            // response.response - это List<List<StandingDto>>, где каждый внутренний список - это группа
+            val standingsGroups = response.response.map { group ->
+                VolleyballStandingsGroup(
+                    standings = group.toVolleyballStandingModels()
+                )
+            }
+
+            emit(Resource.Success(standingsGroups))
+        } catch (exception: IOException) {
+            emit(Resource.Error(message = "Connection Lost"))
+        } catch (exception: HttpException) {
+            exception.response()?.errorBody()?.close()
+            emit(Resource.Error(message = exception.message()))
+        } catch (exception: Exception) {
+            emit(Resource.Error(message = "Error: ${exception.message}"))
+        }
+    }
+
+    /**
+     * Получить статистику команды в волейбольной лиге за сезон
+     */
+    override fun getVolleyballTeamStats(leagueId: Int, season: String, teamId: Int): Flow<Resource<VolleyballTeamStatsModel>> = flow {
+        emit(Resource.Loading())
+
+        try {
+            val response = apiVolleyballApi.getTeamStatistics(leagueId, season, teamId)
+
+            if (response.response == null) {
+                emit(Resource.Error(message = "No team statistics found for team $teamId in league $leagueId, season $season"))
+                return@flow
+            }
+
+            val teamStats = response.response.toVolleyballTeamStatsModel()
+            emit(Resource.Success(teamStats))
+        } catch (exception: IOException) {
+            emit(Resource.Error(message = "Connection Lost"))
+        } catch (exception: HttpException) {
+            exception.response()?.errorBody()?.close()
+            emit(Resource.Error(message = exception.message()))
+        } catch (exception: Exception) {
+            emit(Resource.Error(message = "Error: ${exception.message}"))
         }
     }
 }

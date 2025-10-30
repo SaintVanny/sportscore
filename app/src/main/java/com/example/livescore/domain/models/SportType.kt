@@ -29,10 +29,25 @@ enum class SportType(val displayName: String) {
  * Возвращает true только для видов спорта, API которых предоставляют
  * информацию о составах команд:
  * - SOCCER: реальные данные через API-Football v3 (/fixtures/lineups)
- * - VOLLEYBALL: mock данные (createMockLineups)
  *
- * Для остальных видов спорта (HOCKEY, BASKETBALL, BASEBALL) API не предоставляют
+ * Для остальных видов спорта (HOCKEY, BASKETBALL, BASEBALL, VOLLEYBALL) API не предоставляют
  * эту информацию, поэтому lineups = null в мапперах
+ *
+ * ВАЖНО: Volleyball теперь использует собственные вкладки (H2H, Standings, Team Stats)
+ * вместо стандартных Events/Lineup/Stats
  */
 val SportType.supportsLineups: Boolean
-    get() = this == SportType.SOCCER || this == SportType.VOLLEYBALL
+    get() = this == SportType.SOCCER
+
+/**
+ * Extension property для определения использования volleyball-специфичных вкладок
+ *
+ * Возвращает true только для VOLLEYBALL, который использует:
+ * - H2H (Head-to-Head) - история личных встреч
+ * - Standings - турнирная таблица
+ * - Team Stats - статистика команды
+ *
+ * Вместо стандартных Events/Lineup/Stats вкладок
+ */
+val SportType.usesVolleyballTabs: Boolean
+    get() = this == SportType.VOLLEYBALL

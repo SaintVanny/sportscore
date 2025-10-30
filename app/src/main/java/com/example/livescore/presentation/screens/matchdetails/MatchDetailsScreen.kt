@@ -1,5 +1,6 @@
 package com.example.livescore.presentation.screens.matchdetails
 
+import com.example.livescore.domain.models.usesVolleyballTabs
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -355,8 +356,12 @@ fun TabScreen(
     sportType: com.example.livescore.domain.models.SportType?,
     onPlayerClick: (FavouriteEntity.Player) -> Unit
 ) {
-    // Динамически определяем количество вкладок в зависимости от поддержки lineups
-    val pageCount = if (sportType?.supportsLineups == true) 3 else 2
+    // Динамически определяем количество вкладок в зависимости от типа спорта
+    val pageCount = when {
+        sportType?.usesVolleyballTabs == true -> 3  // H2H, Standings, Team Stats
+        sportType?.supportsLineups == true -> 3     // Events, Lineup, Stats (только Soccer)
+        else -> 2                                    // Events, Stats (Basketball, Hockey, Baseball)
+    }
     val pagerState = rememberPagerState(pageCount = pageCount)
 
     Column(
@@ -371,11 +376,17 @@ fun TabScreen(
 @Composable
 fun Tabs(pagerState: PagerState, sportType: com.example.livescore.domain.models.SportType?) {
 
-    // Условно создаём список вкладок в зависимости от поддержки lineups
-    val list = if (sportType?.supportsLineups == true) {
-        listOf("Events", "Lineup", "Stats")
-    } else {
-        listOf("Events", "Stats")
+    // Условно создаём список вкладок в зависимости от типа спорта
+    val list = when {
+        sportType?.usesVolleyballTabs == true -> {
+            listOf("H2H", "Standings", "Team Stats")
+        }
+        sportType?.supportsLineups == true -> {
+            listOf("Events", "Lineup", "Stats")
+        }
+        else -> {
+            listOf("Events", "Stats")
+        }
     }
 
     val scope = rememberCoroutineScope()
@@ -434,39 +445,81 @@ fun TabsContent(
 ) {
 
     HorizontalPager(state = pagerState) { page ->
-        // Корректный маппинг индексов с учётом наличия/отсутствия вкладки Lineup
-        when (page) {
-            0 -> TabScreenOne(
-                tabName = "This is a Match events Tab Layout",
-                match = match,
-                one = one,
-                two = two,
-                onPlayerClick = onPlayerClick
-            )
-            1 -> {
-                if (sportType?.supportsLineups == true) {
-                    // Если lineups поддерживается, страница 1 = Lineup
-                    TabScreenTwo(
+        // Маппинг индексов в зависимости от типа спорта
+        when {
+            // Volleyball: H2H, Standings, Team Stats
+            sportType?.usesVolleyballTabs == true -> {
+                when (page) {
+                    0 -> {
+                        // H2H вкладка - показываем временную заглушку
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text("H2H feature coming soon", style = MaterialTheme.typography.h6)
+                        }
+                    }
+                    1 -> {
+                        // Standings вкладка - показываем временную заглушку
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text("Standings feature coming soon", style = MaterialTheme.typography.h6)
+                        }
+                    }
+                    2 -> {
+                        // Team Stats вкладка - показываем временную заглушку
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text("Team Stats feature coming soon", style = MaterialTheme.typography.h6)
+                        }
+                    }
+                }
+            }
+            // Soccer: Events, Lineup, Stats
+            sportType?.supportsLineups == true -> {
+                when (page) {
+                    0 -> TabScreenOne(
+                        tabName = "This is a Match events Tab Layout",
+                        match = match,
+                        one = one,
+                        two = two,
+                        onPlayerClick = onPlayerClick
+                    )
+                    1 -> TabScreenTwo(
                         tabName = "This is a Lineup tab Layout",
                         lineup = lineup,
                         one = one,
                         two = two,
                         onPlayerClick = onPlayerClick
                     )
-                } else {
-                    // Если lineups НЕ поддерживается, страница 1 = Stats
-                    TabScreenThree(
+                    2 -> TabScreenThree(
                         tabName = "This is a stats tab Layout",
                         stata = masa,
                         sportType = sportType
                     )
                 }
             }
-            2 -> TabScreenThree(
-                tabName = "This is a stats tab Layout",
-                stata = masa,
-                sportType = sportType
-            )
+            // Остальные виды спорта: Events, Stats
+            else -> {
+                when (page) {
+                    0 -> TabScreenOne(
+                        tabName = "This is a Match events Tab Layout",
+                        match = match,
+                        one = one,
+                        two = two,
+                        onPlayerClick = onPlayerClick
+                    )
+                    1 -> TabScreenThree(
+                        tabName = "This is a stats tab Layout",
+                        stata = masa,
+                        sportType = sportType
+                    )
+                }
+            }
         }
     }
 }
