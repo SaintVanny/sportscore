@@ -28,33 +28,31 @@ fun TopBar(
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceAround,
+        horizontalArrangement = Arrangement.Center,
         modifier = modifier
             .fillMaxWidth()
             .padding(top = 50.dp)
 
     ) {
 
-        Card(
-            shape = RoundedCornerShape(100.dp),
-            modifier = Modifier
-                .height(40.dp)
-                .width(40.dp)
-        ) {
-            Row(modifier = Modifier.size(40.dp)) {
-                Image(
-                    painterResource(id = R.drawable.woma),
-                    modifier = Modifier
-                        .height(40.dp)
-                        .width(40.dp)
-                        .align(Alignment.CenterVertically),
-                    contentDescription = "",
-                    contentScale = ContentScale.FillWidth
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.width(20.dp))
+//        Card(
+//            shape = RoundedCornerShape(100.dp),
+//            modifier = Modifier
+//                .height(40.dp)
+//                .width(40.dp)
+//        ) {
+////            Row(modifier = Modifier.size(40.dp)) {
+//////                Image(
+//////                    painterResource(id = R.drawable.woma),
+//////                    modifier = Modifier
+//////                        .height(40.dp)
+//////                        .width(40.dp)
+//////                        .align(Alignment.CenterVertically),
+//////                    contentDescription = "",
+//////                    contentScale = ContentScale.FillWidth
+//////                )
+////            }
+//        }
 
         val annotatedString = buildAnnotatedString {
             append("Sportsc")
@@ -81,23 +79,23 @@ fun TopBar(
             fontWeight = FontWeight.Bold
         )
 
-        Spacer(modifier = Modifier.width(20.dp))
-        Card(
-            shape = RoundedCornerShape(100.dp),
-            modifier = Modifier
-                .height(40.dp)
-                .width(40.dp)
-        ) {
-            Row(modifier = Modifier.size(20.dp)) {
-                Image(
-                    imageVector = Icons.Default.Search,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(10.dp)
-                        .align(Alignment.CenterVertically),
-                    contentDescription = ""
-                )
-            }
-        }
+//        Spacer(modifier = Modifier.width(20.dp))
+//        Card(
+//            shape = RoundedCornerShape(100.dp),
+//            modifier = Modifier
+//                .height(40.dp)
+//                .width(40.dp)
+//        ) {
+//            Row(modifier = Modifier.size(20.dp)) {
+//                Image(
+//                    imageVector = Icons.Default.Search,
+//                    modifier = Modifier
+//                        .fillMaxSize()
+//                        .padding(10.dp)
+//                        .align(Alignment.CenterVertically),
+//                    contentDescription = ""
+//                )
+//            }
+//        }
     }
 }
