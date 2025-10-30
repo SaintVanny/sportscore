@@ -734,12 +734,37 @@ class MatchesRepositoryImpl(
                 }
 
                 // ===== VOLLEYBALL =====
-                // Для Volleyball пока используем MockDataSource
-                // т.к. Volleyball API не имеет endpoint для детальной информации о матче
+                // Используем реальный Volleyball API (API-Volleyball v1)
                 SportType.VOLLEYBALL -> {
-                    // Всегда используем mock данные для Volleyball
-                    val apiResponse = MockDataSource.getMockMatchDetails(id)
-                    val matchDetails = apiResponse.data.toEntity()
+                    // Преобразуем string ID в integer для Volleyball API
+                    val gameId = id.toIntOrNull() ?: throw IllegalArgumentException("Invalid game ID: $id")
+
+                    // Вызываем Volleyball API для получения детальной информации об игре
+                    val gameResponse = try {
+                        apiVolleyballApi.getGameById(gameId)
+                    } catch (e: Exception) {
+                        emit(
+                            Resource.Error(
+                                message = "Failed to load Volleyball game details: ${e.message}"
+                            )
+                        )
+                        return@flow
+                    }
+
+                    // Проверяем, что response содержит данные об игре
+                    if (gameResponse.response.isEmpty()) {
+                        emit(
+                            Resource.Error(
+                                message = "Volleyball game not found (ID: $gameId)"
+                            )
+                        )
+                        return@flow
+                    }
+
+                    // Преобразуем GameResponse в MatchDetailsModel через маппер
+                    val game: com.example.livescore.data.remote.dto.apivolleyball.GameResponse = gameResponse.response[0]
+                    val matchDetails = game.toMatchDetailsModel()
+
                     emit(Resource.Success(matchDetails))
                     return@flow
                 }
