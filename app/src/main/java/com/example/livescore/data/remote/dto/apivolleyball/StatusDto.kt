@@ -23,6 +23,6 @@ package com.example.livescore.data.remote.dto.apivolleyball
  * {"long": "Game Finished", "short": "FT"}
  */
 data class StatusDto(
-    val long: String,   // Полное название статуса (например, "Game Finished", "Set 3")
-    val short: String   // Короткое обозначение (например, "FT", "S3", "NS")
+    val long: String?,  // Полное название статуса (может быть null в некоторых ответах API)
+    val short: String?  // Короткое обозначение (может быть null в некоторых ответах API)
 )

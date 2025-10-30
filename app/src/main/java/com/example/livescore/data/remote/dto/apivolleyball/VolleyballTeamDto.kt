@@ -12,6 +12,6 @@ package com.example.livescore.data.remote.dto.apivolleyball
  */
 data class VolleyballTeamDto(
     val id: Int,            // Уникальный ID команды
-    val name: String,       // Название команды
+    val name: String?,      // Название команды (может быть null в некоторых ответах API)
     val logo: String?       // URL логотипа (может быть null)
 )

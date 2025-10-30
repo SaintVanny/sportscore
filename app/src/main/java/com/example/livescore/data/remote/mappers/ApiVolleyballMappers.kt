@@ -36,7 +36,7 @@ fun GameResponse.toDataModel(): DataModel {
         match_id = id,
         match_start = "$date $time",  // "2025-10-26 14:00"
         match_start_iso = date,       // "2025-10-26"
-        status = status.long,         // "Set 3", "Game Finished", "Not Started", etc.
+        status = status.long ?: "Unknown",  // "Set 3", "Game Finished", "Not Started", etc.
         status_code = mapVolleyballStatusToCode(status.short),
         minute = extractCurrentSet(status.short),
 
@@ -49,7 +49,7 @@ fun GameResponse.toDataModel(): DataModel {
             home_score = scores.home ?: 0,  // Количество выигранных сетов
             away_score = scores.away ?: 0,  // Количество выигранных сетов
             ht_score = formatHalfTimeScore(periods),  // Промежуточный счет (сеты 1-2)
-            ft_score = if (status.short == "FT") {
+            ft_score = if (status.short?.uppercase() == "FT") {
                 "${scores.home ?: 0}-${scores.away ?: 0}"
             } else {
                 ""
@@ -83,8 +83,8 @@ fun GameResponse.toDataModel(): DataModel {
  * - 4: Cancelled/Postponed (POST, CANC, INTR, ABD)
  * - 5: Awarded (AW)
  */
-private fun mapVolleyballStatusToCode(shortStatus: String): Int {
-    return when (shortStatus.uppercase()) {
+private fun mapVolleyballStatusToCode(shortStatus: String?): Int {
+    return when (shortStatus?.uppercase()) {
         "NS" -> 1                                 // Not Started
         "S1", "S2", "S3", "S4", "S5" -> 2        // Sets 1-5 (In Play)
         "FT" -> 3                                 // Finished
@@ -105,8 +105,8 @@ private fun mapVolleyballStatusToCode(shortStatus: String): Int {
  * @param statusShort Короткий статус: "S1", "S2", "S3", "S4", "S5", etc.
  * @return Отформатированная строка для отображения пользователю
  */
-private fun extractCurrentSet(statusShort: String): String {
-    return when (statusShort.uppercase()) {
+private fun extractCurrentSet(statusShort: String?): String {
+    return when (statusShort?.uppercase()) {
         "S1" -> "Set 1"
         "S2" -> "Set 2"
         "S3" -> "Set 3"
@@ -175,9 +175,9 @@ private fun formatHalfTimeScore(periods: VolleyballPeriodsDto?): String {
 private fun VolleyballTeamDto.toHomeTeam(country: VolleyballCountryDto): HomeTeam {
     return HomeTeam(
         team_id = id,
-        name = name,
-        common_name = name,
-        short_code = name.take(3).uppercase(),  // "Brazil" → "BRA"
+        name = name ?: "Unknown",
+        common_name = name ?: "Unknown",
+        short_code = (name ?: "UNK").take(3).uppercase(),  // "Brazil" → "BRA"
         logo = logo ?: "",  // URL логотипа или пустая строка
         country = Country(
             country_id = country.id ?: 0,
@@ -197,9 +197,9 @@ private fun VolleyballTeamDto.toHomeTeam(country: VolleyballCountryDto): HomeTea
 private fun VolleyballTeamDto.toAwayTeam(country: VolleyballCountryDto): AwayTeam {
     return AwayTeam(
         team_id = id,
-        name = name,
-        common_name = name,
-        short_code = name.take(3).uppercase(),  // "Poland" → "POL"
+        name = name ?: "Unknown",
+        common_name = name ?: "Unknown",
+        short_code = (name ?: "UNK").take(3).uppercase(),  // "Poland" → "POL"
         logo = logo ?: "",  // URL логотипа или пустая строка
         country = Country(
             country_id = country.id ?: 0,

@@ -102,7 +102,7 @@ fun GameResponse.toMatchDetailsModel(): MatchDetailsModel {
  * @return Числовой код статуса для логики приложения
  */
 fun StatusDto.toStatusCode(): Int {
-    return when (short.uppercase()) {
+    return when (short?.uppercase()) {
         "NS" -> 0  // Upcoming
         "S1", "S2", "S3", "S4", "S5" -> 1  // Live (сеты)
         "POST", "CANC", "INTR", "ABD" -> 2  // Отменено/отложено
@@ -124,7 +124,7 @@ fun StatusDto.toStatusCode(): Int {
  * - "NS" → null
  */
 fun StatusDto.toCurrentSet(): Int? {
-    return when (short.uppercase()) {
+    return when (short?.uppercase()) {
         "S1" -> 1
         "S2" -> 2
         "S3" -> 3
@@ -150,9 +150,9 @@ fun StatusDto.toCurrentSet(): Int? {
 private fun VolleyballTeamDto.toHomeTeamForMatchDetails(countryDto: VolleyballCountryDto): HomeTeam {
     return HomeTeam(
         team_id = id,
-        name = name,
-        common_name = name,  // API-Volleyball не различает name и common_name
-        short_code = name.take(3).uppercase(),  // Генерируем сокращение из первых 3 букв
+        name = name ?: "Unknown",
+        common_name = name ?: "Unknown",  // API-Volleyball не различает name и common_name
+        short_code = (name ?: "UNK").take(3).uppercase(),  // Генерируем сокращение из первых 3 букв
         logo = logo ?: "",
         country = countryDto.toCountryForMatchDetails()
     )
@@ -168,9 +168,9 @@ private fun VolleyballTeamDto.toHomeTeamForMatchDetails(countryDto: VolleyballCo
 private fun VolleyballTeamDto.toAwayTeamForMatchDetails(countryDto: VolleyballCountryDto): AwayTeam {
     return AwayTeam(
         team_id = id,
-        name = name,
-        common_name = name,
-        short_code = name.take(3).uppercase(),
+        name = name ?: "Unknown",
+        common_name = name ?: "Unknown",
+        short_code = (name ?: "UNK").take(3).uppercase(),
         logo = logo ?: "",
         country = countryDto.toCountryForMatchDetails()
     )
@@ -256,7 +256,7 @@ private fun VolleyballPeriodsDto.toMatchStatisticForTeam(
 ): MatchStatistic {
     return MatchStatistic(
         team_id = team.id,
-        team_name = team.name,
+        team_name = team.name ?: "Unknown",
 
         // Основные показатели Volleyball
         goals = totalSetsWon,  // Используем goals для хранения общего количества выигранных сетов
@@ -404,7 +404,7 @@ private fun createSetEvent(
         team_id = winner.id,
         type = "set_won",  // Тип события для Volleyball
         player_id = 0,
-        player_name = winner.name,
+        player_name = winner.name ?: "Unknown",
         related_player_id = 0,
         related_player_name = "",
         own_goal = false,
