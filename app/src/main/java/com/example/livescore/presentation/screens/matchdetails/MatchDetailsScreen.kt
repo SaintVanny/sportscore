@@ -37,6 +37,9 @@ import com.example.livescore.presentation.screens.matchdetails.components.TabScr
 import com.example.livescore.presentation.screens.matchdetails.components.TabScreenTwo
 import com.example.livescore.presentation.screens.matchdetails.components.MatchTimerWidget
 import com.example.livescore.presentation.screens.matchdetails.components.MatchTimelineChart
+import com.example.livescore.presentation.screens.matchdetails.components.VolleyballH2HTab
+import com.example.livescore.presentation.screens.matchdetails.components.VolleyballStandingsTab
+import com.example.livescore.presentation.screens.matchdetails.components.VolleyballTeamStatsTab
 import com.google.accompanist.pager.*
 import kotlinx.coroutines.launch
 
@@ -449,33 +452,34 @@ fun TabsContent(
         when {
             // Volleyball: H2H, Standings, Team Stats
             sportType?.usesVolleyballTabs == true -> {
+                // Получаем ViewModel для доступа к volleyball данным
+                val viewModel: MatchDetailsViewModel = hiltViewModel()
+                val state = viewModel.state.value
+
                 when (page) {
                     0 -> {
-                        // H2H вкладка - показываем временную заглушку
-                        Box(
-                            modifier = Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text("H2H feature coming soon", style = MaterialTheme.typography.h6)
-                        }
+                        // H2H вкладка
+                        VolleyballH2HTab(
+                            matches = state.volleyballH2H,
+                            isLoading = state.volleyballH2HLoading,
+                            error = state.volleyballH2HError
+                        )
                     }
                     1 -> {
-                        // Standings вкладка - показываем временную заглушку
-                        Box(
-                            modifier = Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text("Standings feature coming soon", style = MaterialTheme.typography.h6)
-                        }
+                        // Standings вкладка
+                        VolleyballStandingsTab(
+                            standingsGroups = state.volleyballStandings,
+                            isLoading = state.volleyballStandingsLoading,
+                            error = state.volleyballStandingsError
+                        )
                     }
                     2 -> {
-                        // Team Stats вкладка - показываем временную заглушку
-                        Box(
-                            modifier = Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text("Team Stats feature coming soon", style = MaterialTheme.typography.h6)
-                        }
+                        // Team Stats вкладка
+                        VolleyballTeamStatsTab(
+                            teamStats = state.volleyballTeamStats,
+                            isLoading = state.volleyballTeamStatsLoading,
+                            error = state.volleyballTeamStatsError
+                        )
                     }
                 }
             }

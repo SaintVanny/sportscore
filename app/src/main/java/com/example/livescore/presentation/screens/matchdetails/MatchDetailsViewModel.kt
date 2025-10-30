@@ -37,6 +37,9 @@ class MatchDetailsViewModel @Inject constructor(
     private val getMatchDetailsUseCase: GetMatchDetailsUseCase,
     private val oddsUseCase: GetOddsUseCase,
     private val addToFavouritesUseCase: AddToFavouritesUseCase,
+    private val getVolleyballH2HUseCase: com.example.livescore.domain.use_cases.GetVolleyballH2HUseCase,
+    private val getVolleyballStandingsUseCase: com.example.livescore.domain.use_cases.GetVolleyballStandingsUseCase,
+    private val getVolleyballTeamStatsUseCase: com.example.livescore.domain.use_cases.GetVolleyballTeamStatsUseCase,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
     private val _state = mutableStateOf(MatchDetailsState())
@@ -100,6 +103,11 @@ class MatchDetailsViewModel @Inject constructor(
                             startLiveUpdates(id)
                         } else {
                             stopLiveUpdates()
+                        }
+
+                        // Для volleyball автоматически загружаем дополнительные данные
+                        if (currentSportType == SportType.VOLLEYBALL) {
+                            loadVolleyballData(match)
                         }
                     }
                 }
@@ -211,6 +219,125 @@ class MatchDetailsViewModel @Inject constructor(
     override fun onCleared() {
         super.onCleared()
         stopLiveUpdates()
+    }
+
+    // === Методы для загрузки volleyball-специфичных данных ===
+
+    /**
+     * Загрузить все volleyball-специфичные данные (H2H, Standings, Team Stats)
+     *
+     * Вызывается автоматически при загрузке деталей volleyball матча
+     */
+    private fun loadVolleyballData(match: com.example.livescore.domain.models.MatchDetailsModel) {
+        val homeTeamId = match.home_team?.team_id
+        val awayTeamId = match.away_team?.team_id
+        val leagueId = match.league_id
+        val season = match.season_id?.toString() ?: java.util.Calendar.getInstance().get(java.util.Calendar.YEAR).toString()
+
+        // Загружаем H2H если есть оба team ID
+        if (homeTeamId != null && awayTeamId != null) {
+            loadVolleyballH2H(homeTeamId, awayTeamId)
+        }
+
+        // Загружаем Standings если есть league ID
+        if (leagueId != null) {
+            loadVolleyballStandings(leagueId, season)
+        }
+
+        // Загружаем статистику домашней команды если есть данные
+        if (leagueId != null && homeTeamId != null) {
+            loadVolleyballTeamStats(leagueId, season, homeTeamId)
+        }
+    }
+
+    /**
+     * Загрузить историю личных встреч двух команд
+     */
+    private fun loadVolleyballH2H(teamId1: Int, teamId2: Int) {
+        getVolleyballH2HUseCase(teamId1, teamId2).onEach { result ->
+            when (result) {
+                is Resource.Success -> {
+                    _state.value = _state.value.copy(
+                        volleyballH2H = result.data,
+                        volleyballH2HLoading = false,
+                        volleyballH2HError = ""
+                    )
+                }
+                is Resource.Error -> {
+                    _state.value = _state.value.copy(
+                        volleyballH2H = null,
+                        volleyballH2HLoading = false,
+                        volleyballH2HError = result.message ?: "Error loading H2H"
+                    )
+                }
+                is Resource.Loading -> {
+                    _state.value = _state.value.copy(
+                        volleyballH2HLoading = true,
+                        volleyballH2HError = ""
+                    )
+                }
+            }
+        }.launchIn(viewModelScope)
+    }
+
+    /**
+     * Загрузить турнирную таблицу
+     */
+    private fun loadVolleyballStandings(leagueId: Int, season: String) {
+        getVolleyballStandingsUseCase(leagueId, season).onEach { result ->
+            when (result) {
+                is Resource.Success -> {
+                    _state.value = _state.value.copy(
+                        volleyballStandings = result.data,
+                        volleyballStandingsLoading = false,
+                        volleyballStandingsError = ""
+                    )
+                }
+                is Resource.Error -> {
+                    _state.value = _state.value.copy(
+                        volleyballStandings = null,
+                        volleyballStandingsLoading = false,
+                        volleyballStandingsError = result.message ?: "Error loading standings"
+                    )
+                }
+                is Resource.Loading -> {
+                    _state.value = _state.value.copy(
+                        volleyballStandingsLoading = true,
+                        volleyballStandingsError = ""
+                    )
+                }
+            }
+        }.launchIn(viewModelScope)
+    }
+
+    /**
+     * Загрузить статистику команды
+     */
+    private fun loadVolleyballTeamStats(leagueId: Int, season: String, teamId: Int) {
+        getVolleyballTeamStatsUseCase(leagueId, season, teamId).onEach { result ->
+            when (result) {
+                is Resource.Success -> {
+                    _state.value = _state.value.copy(
+                        volleyballTeamStats = result.data,
+                        volleyballTeamStatsLoading = false,
+                        volleyballTeamStatsError = ""
+                    )
+                }
+                is Resource.Error -> {
+                    _state.value = _state.value.copy(
+                        volleyballTeamStats = null,
+                        volleyballTeamStatsLoading = false,
+                        volleyballTeamStatsError = result.message ?: "Error loading team stats"
+                    )
+                }
+                is Resource.Loading -> {
+                    _state.value = _state.value.copy(
+                        volleyballTeamStatsLoading = true,
+                        volleyballTeamStatsError = ""
+                    )
+                }
+            }
+        }.launchIn(viewModelScope)
     }
 
     // === Методы для работы с избранным ===

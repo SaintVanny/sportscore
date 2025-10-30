@@ -864,12 +864,13 @@ class MatchesRepositoryImpl(
         try {
             val response = apiVolleyballApi.getTeamStatistics(leagueId, season, teamId)
 
-            if (response.response == null) {
+            if (response.response.isEmpty()) {
                 emit(Resource.Error(message = "No team statistics found for team $teamId in league $leagueId, season $season"))
                 return@flow
             }
 
-            val teamStats = response.response.toVolleyballTeamStatsModel()
+            // API возвращает массив, берём первый элемент
+            val teamStats = response.response.first().toVolleyballTeamStatsModel()
             emit(Resource.Success(teamStats))
         } catch (exception: IOException) {
             emit(Resource.Error(message = "Connection Lost"))

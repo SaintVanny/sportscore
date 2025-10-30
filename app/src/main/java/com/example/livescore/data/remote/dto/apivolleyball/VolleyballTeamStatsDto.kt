@@ -24,7 +24,7 @@ data class ApiVolleyballTeamStatsResponse(
     val parameters: Map<String, Any>,
     val errors: Any?,
     val results: Int,
-    val response: TeamStatisticsDto?
+    val response: List<TeamStatisticsDto>  // API возвращает массив, не один объект
 )
 
 /**
