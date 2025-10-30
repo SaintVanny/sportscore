@@ -36,6 +36,14 @@ class MatchesRepositoryImpl(
     private val apiBaseballApi: com.example.livescore.data.remote.api.ApiBaseballApi,
     private val apiVolleyballApi: com.example.livescore.data.remote.api.ApiVolleyballApi
 ) : MatchesRepository {
+    /**
+     * Получить матчи ВСЕХ видов спорта (Football, Basketball, Hockey, Baseball, Volleyball)
+     *
+     * Загружает матчи параллельно из всех API, объединяет результаты.
+     * Если один вид спорта не загрузился - всё равно возвращает остальные.
+     *
+     * @return Flow<Resource<List<DataModel>>> - объединённый список матчей всех видов спорта
+     */
     override fun getMatches(): Flow<Resource<List<DataModel>>> = flow {
         emit(Resource.Loading())
 
@@ -51,34 +59,117 @@ class MatchesRepositoryImpl(
                 return@flow
             }
 
-            // === Используем API-Football v3 ===
+            // === Загружаем ВСЕ виды спорта параллельно ===
+            coroutineScope {
+                val todayDate = getTodayDate()
+                val tomorrowDate = getTomorrowDate()
 
-            // 1. Получаем live матчи
-            val liveFixtures = apiFootballApi.getLiveFixtures()
+                // Параллельная загрузка всех видов спорта
+                val footballDeferred = async {
+                    try {
+                        val liveFixtures = apiFootballApi.getLiveFixtures()
+                        val todayFixtures = apiFootballApi.getFixturesByDate(todayDate)
+                        val tomorrowFixtures = apiFootballApi.getFixturesByDate(tomorrowDate)
 
-            // 2. Получаем upcoming матчи на сегодня
-            val todayDate = getTodayDate()
-            val todayFixtures = apiFootballApi.getFixturesByDate(todayDate)
+                        buildList {
+                            addAll(liveFixtures.response.map { it.toDataModel() })
+                            addAll(todayFixtures.response.map { it.toDataModel() })
+                            addAll(tomorrowFixtures.response.map { it.toDataModel() })
+                        }
+                    } catch (e: Exception) {
+                        android.util.Log.e("MatchesRepo", "Football loading error: ${e.message}")
+                        emptyList<DataModel>()
+                    }
+                }
 
-            // 3. Получаем upcoming матчи на завтра
-            val tomorrowDate = getTomorrowDate()
-            val tomorrowFixtures = apiFootballApi.getFixturesByDate(tomorrowDate)
+                val basketballDeferred = async {
+                    try {
+                        val todayGames = apiBasketballApi.getGamesByDate(todayDate)
+                        val tomorrowGames = apiBasketballApi.getGamesByDate(tomorrowDate)
 
-            // 4. Объединяем все матчи
-            val allFixtures = buildList {
-                addAll(liveFixtures.response)
-                addAll(todayFixtures.response)
-                addAll(tomorrowFixtures.response)
+                        buildList {
+                            addAll(todayGames.response.map { it.toDataModel() })
+                            addAll(tomorrowGames.response.map { it.toDataModel() })
+                        }
+                    } catch (e: Exception) {
+                        android.util.Log.e("MatchesRepo", "Basketball loading error: ${e.message}")
+                        emptyList<DataModel>()
+                    }
+                }
+
+                val hockeyDeferred = async {
+                    try {
+                        val todayGames = apiHockeyApi.getGamesByDate(todayDate)
+                        val tomorrowGames = apiHockeyApi.getGamesByDate(tomorrowDate)
+
+                        buildList {
+                            addAll(todayGames.response.map { it.toDataModel() })
+                            addAll(tomorrowGames.response.map { it.toDataModel() })
+                        }
+                    } catch (e: Exception) {
+                        android.util.Log.e("MatchesRepo", "Hockey loading error: ${e.message}")
+                        emptyList<DataModel>()
+                    }
+                }
+
+                val baseballDeferred = async {
+                    try {
+                        val todayGames = apiBaseballApi.getGamesByDate(todayDate)
+                        val tomorrowGames = apiBaseballApi.getGamesByDate(tomorrowDate)
+
+                        buildList {
+                            addAll(todayGames.response.map { it.toDataModel() })
+                            addAll(tomorrowGames.response.map { it.toDataModel() })
+                        }
+                    } catch (e: Exception) {
+                        android.util.Log.e("MatchesRepo", "Baseball loading error: ${e.message}")
+                        emptyList<DataModel>()
+                    }
+                }
+
+                val volleyballDeferred = async {
+                    try {
+                        val todayGames = apiVolleyballApi.getGamesByDate(todayDate)
+                        val tomorrowGames = apiVolleyballApi.getGamesByDate(tomorrowDate)
+
+                        buildList {
+                            addAll(todayGames.response.map { it.toDataModel() })
+                            addAll(tomorrowGames.response.map { it.toDataModel() })
+                        }
+                    } catch (e: Exception) {
+                        android.util.Log.e("MatchesRepo", "Volleyball loading error: ${e.message}")
+                        emptyList<DataModel>()
+                    }
+                }
+
+                // Ждём завершения всех запросов
+                val footballMatches = footballDeferred.await()
+                val basketballMatches = basketballDeferred.await()
+                val hockeyMatches = hockeyDeferred.await()
+                val baseballMatches = baseballDeferred.await()
+                val volleyballMatches = volleyballDeferred.await()
+
+                // Объединяем все матчи
+                val allMatches = buildList {
+                    addAll(footballMatches)
+                    addAll(basketballMatches)
+                    addAll(hockeyMatches)
+                    addAll(baseballMatches)
+                    addAll(volleyballMatches)
+                }
+
+                android.util.Log.d("MatchesRepo", "Total matches loaded: ${allMatches.size} " +
+                        "(Football: ${footballMatches.size}, Basketball: ${basketballMatches.size}, " +
+                        "Hockey: ${hockeyMatches.size}, Baseball: ${baseballMatches.size}, " +
+                        "Volleyball: ${volleyballMatches.size})")
+
+                // Если хотя бы один вид спорта загрузился - возвращаем данные
+                if (allMatches.isNotEmpty()) {
+                    emit(Resource.Success(allMatches))
+                } else {
+                    emit(Resource.Error("All sports APIs failed to load", data = getMatchesFromDb))
+                }
             }
-
-            // 5. Конвертируем в DataModel через мапперы
-            val allMatches = allFixtures.map { fixtureResponse ->
-                fixtureResponse.toDataModel()
-            }
-
-            // 6. Возвращаем результат
-            emit(Resource.Success(allMatches))
-            return@flow
 
         } catch (exception: IOException) {
             emit(

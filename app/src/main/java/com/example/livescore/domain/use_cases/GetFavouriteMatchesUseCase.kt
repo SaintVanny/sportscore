@@ -109,16 +109,32 @@ class GetFavouriteMatchesUseCase @Inject constructor(
                         Log.d(TAG, "TEAMS - No favourite teams, returning empty list")
                         Resource.Success(emptyList())
                     } else {
+                        // ДИАГНОСТИКА: логируем первые 5 матчей для отладки
+                        matchesResource.data?.take(5)?.forEachIndexed { index, match ->
+                            Log.d(TAG, "TEAMS - Match #$index: home_team.name=${match.home_team?.name}, home_team.team_id=${match.home_team?.team_id}")
+                            Log.d(TAG, "TEAMS - Match #$index: away_team.name=${match.away_team?.name}, away_team.team_id=${match.away_team?.team_id}")
+                        }
+
                         // Фильтруем матчи по team_id домашней или гостевой команды
                         val filteredMatches = matchesResource.data?.filter { match ->
                             val homeTeamId = match.home_team?.team_id
                             val awayTeamId = match.away_team?.team_id
 
-                            (homeTeamId != null && homeTeamId in favouriteTeamIds) ||
-                            (awayTeamId != null && awayTeamId in favouriteTeamIds)
+                            val isMatch = (homeTeamId != null && homeTeamId in favouriteTeamIds) ||
+                                         (awayTeamId != null && awayTeamId in favouriteTeamIds)
+
+                            // ДИАГНОСТИКА: логируем каждое совпадение
+                            if (isMatch) {
+                                Log.d(TAG, "TEAMS - ✓ MATCH FOUND: ${match.home_team?.name} vs ${match.away_team?.name}, homeId=$homeTeamId, awayId=$awayTeamId")
+                            }
+
+                            isMatch
                         } ?: emptyList()
 
                         Log.d(TAG, "TEAMS - Filtered matches count: ${filteredMatches.size}")
+                        if (filteredMatches.isEmpty() && favouriteTeamIds.isNotEmpty()) {
+                            Log.w(TAG, "TEAMS - ⚠️ No matches found despite having favourite teams! Check if team_id matches.")
+                        }
                         Resource.Success(filteredMatches)
                     }
                 }
