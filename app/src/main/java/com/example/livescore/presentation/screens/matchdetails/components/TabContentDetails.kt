@@ -846,23 +846,30 @@ fun TabScreenTwo(
             }
         } else {
             Column(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier
+                            .fillMaxWidth()
+                            .wrapContentHeight(),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
+                    verticalArrangement = Arrangement.Top
             ) {
 
                 LazyRow(
                         modifier = Modifier
-                                .fillMaxSize(),
-                        horizontalArrangement = SpaceBetween
+                                .fillMaxWidth()
+                                .wrapContentHeight(),
+                        horizontalArrangement = Arrangement.Start
                 ) {
                     items(items = lineup) { item ->
 
                     if (item.team_id == one) {
 
-                        LazyColumn(modifier = Modifier.padding(start = 12.dp)) {
-
-                            items(items = item.players) { items ->
+                        Column(
+                            modifier = Modifier
+                                .width(180.dp)
+                                .padding(start = 12.dp)
+                                .verticalScroll(rememberScrollState())
+                        ) {
+                            item.players.forEach { items ->
                                 Column {
 
                                     Row(modifier = Modifier.padding(top = 16.dp)) {
@@ -878,7 +885,6 @@ fun TabScreenTwo(
                                                     Image(
                                                             painter = painterResource(id = R.drawable.reggae),
                                                             modifier = Modifier
-                                                                    .fillMaxSize()
                                                                     .align(Alignment.CenterVertically),
                                                             contentDescription = "",
                                                     )
@@ -917,18 +923,14 @@ fun TabScreenTwo(
                     }
 
                     if (item.team_id == two) {
-                        LazyColumn(
+                        Column(
                                 modifier = Modifier
-                                        .align(End)
+                                        .width(180.dp)
                                         .padding(end = 12.dp)
-                                        .fillMaxSize()
+                                        .verticalScroll(rememberScrollState())
                         ) {
-                            items(items = item.players) { items ->
-                                Column(
-                                        modifier = Modifier
-                                                .align(End)
-                                                .fillMaxSize()
-                                ) {
+                            item.players.forEach { items ->
+                                Column {
 
                                     Row(modifier = Modifier.padding(top = 16.dp)) {
                                         Card(
@@ -943,7 +945,6 @@ fun TabScreenTwo(
                                                     Image(
                                                             painter = painterResource(id = R.drawable.reggae),
                                                             modifier = Modifier
-                                                                    .fillMaxSize()
                                                                     .align(Alignment.CenterVertically),
                                                             contentDescription = "",
                                                     )
@@ -988,9 +989,17 @@ fun TabScreenTwo(
 }
 
 @Composable
-fun TabScreenThree(tabName: String, stata: MatchDetailsModel) {
+fun TabScreenThree(
+    tabName: String,
+    stata: MatchDetailsModel,
+    sportType: com.example.livescore.domain.models.SportType? = null
+) {
     // Определяем тип спорта по событиям (Baseball события имеют type = "run")
     val isBaseball = stata.match_events?.any { it.type == "run" } == true
+
+    // Hockey и Basketball используют periods вместо possession/shots статистики
+    val isHockeyOrBasketball = sportType == com.example.livescore.domain.models.SportType.HOCKEY ||
+            sportType == com.example.livescore.domain.models.SportType.BASKETBALL
 
     Card(
             modifier = Modifier
@@ -1019,6 +1028,29 @@ fun TabScreenThree(tabName: String, stata: MatchDetailsModel) {
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = "Статистика будет доступна после начала матча",
+                    fontSize = 14.sp,
+                    color = Color.LightGray,
+                    textAlign = TextAlign.Center
+                )
+            }
+        } else if (isHockeyOrBasketball) {
+            // === Отображаем Hockey/Basketball статистику (счёт по периодам) ===
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Text(
+                    text = "Статистика для ${sportType?.displayName ?: "этого вида спорта"}",
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.Gray
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = "Детальная статистика по периодам будет добавлена в следующих версиях",
                     fontSize = 14.sp,
                     color = Color.LightGray,
                     textAlign = TextAlign.Center

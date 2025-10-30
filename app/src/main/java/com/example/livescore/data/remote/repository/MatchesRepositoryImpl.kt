@@ -697,12 +697,47 @@ class MatchesRepositoryImpl(
                     return@flow
                 }
 
-                // Для Hockey и Volleyball пока используем MockDataSource
-                // т.к. их API не имеют endpoint для детальной информации о матче
-                SportType.HOCKEY,
+                // ===== HOCKEY =====
+                // Используем реальный Hockey API (API-Hockey v1)
+                SportType.HOCKEY -> {
+                    // Преобразуем string ID в integer для Hockey API
+                    val gameId = id.toIntOrNull() ?: throw IllegalArgumentException("Invalid game ID: $id")
+
+                    // Вызываем Hockey API для получения детальной информации об игре
+                    val gameResponse = try {
+                        apiHockeyApi.getGameById(gameId)
+                    } catch (e: Exception) {
+                        emit(
+                            Resource.Error(
+                                message = "Failed to load Hockey game details: ${e.message}"
+                            )
+                        )
+                        return@flow
+                    }
+
+                    // Проверяем, что response содержит данные об игре
+                    if (gameResponse.response.isEmpty()) {
+                        emit(
+                            Resource.Error(
+                                message = "Hockey game not found (ID: $gameId)"
+                            )
+                        )
+                        return@flow
+                    }
+
+                    // Преобразуем GameResponse в MatchDetailsModel через маппер
+                    val game = gameResponse.response[0]
+                    val matchDetails = game.toMatchDetailsModel()
+
+                    emit(Resource.Success(matchDetails))
+                    return@flow
+                }
+
+                // ===== VOLLEYBALL =====
+                // Для Volleyball пока используем MockDataSource
+                // т.к. Volleyball API не имеет endpoint для детальной информации о матче
                 SportType.VOLLEYBALL -> {
-                    // Всегда используем mock данные, т.к. livescoreApi удалён
-                    // а sport-specific API (Hockey/Volleyball) не имеют endpoint для match details
+                    // Всегда используем mock данные для Volleyball
                     val apiResponse = MockDataSource.getMockMatchDetails(id)
                     val matchDetails = apiResponse.data.toEntity()
                     emit(Resource.Success(matchDetails))

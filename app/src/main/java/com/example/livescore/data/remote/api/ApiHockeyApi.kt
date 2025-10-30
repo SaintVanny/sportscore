@@ -68,4 +68,35 @@ interface ApiHockeyApi {
         @Query("team") teamId: Int,
         @Query("season") season: Int
     ): ApiHockeyResponse
+
+    /**
+     * Получить детальную информацию об игре по ID
+     *
+     * GET /games?id=8279
+     *
+     * Возвращает детальную информацию о конкретной хоккейной игре,
+     * включая счёт по периодам, статус, команды и события
+     *
+     * @param gameId ID игры (например, 8279)
+     * @return ApiHockeyResponse с одной игрой в массиве response
+     *
+     * Пример ответа:
+     * {
+     *   "get": "games",
+     *   "parameters": {"id": "8279"},
+     *   "results": 1,
+     *   "response": [{
+     *     "id": 8279,
+     *     "date": "2020-01-15T00:00:00+00:00",
+     *     "status": { "long": "Finished", "short": "FT" },
+     *     "teams": { "home": {...}, "away": {...} },
+     *     "scores": { "home": 3, "away": 2, "periods": {...} },
+     *     "events": true
+     *   }]
+     * }
+     */
+    @GET("games")
+    suspend fun getGameById(
+        @Query("id") gameId: Int
+    ): ApiHockeyResponse
 }

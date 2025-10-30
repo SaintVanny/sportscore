@@ -29,6 +29,7 @@ import com.example.livescore.data.remote.dto.matchdetails.Lineup
 import com.example.livescore.data.remote.dto.matchdetails.MatchEvent
 import com.example.livescore.domain.models.FavouriteEntity
 import com.example.livescore.domain.models.MatchDetailsModel
+import com.example.livescore.domain.models.supportsLineups
 import com.example.livescore.presentation.components.AddToFavouritesDialog
 import com.example.livescore.presentation.screens.matchdetails.components.TabScreenOne
 import com.example.livescore.presentation.screens.matchdetails.components.TabScreenThree
@@ -292,6 +293,7 @@ fun MatchDetailsScreen(
                 lineup = lineups,
                 masa = match,
                 matchId = match.match_id.toString(),
+                sportType = matchesState.sportType,
                 onPlayerClick = { player ->
                     matchdetailsViewModel.onEntityNameClick(player)
                 }
@@ -350,23 +352,31 @@ fun TabScreen(
     lineup: List<Lineup>,
     masa: MatchDetailsModel,
     matchId: String,
+    sportType: com.example.livescore.domain.models.SportType?,
     onPlayerClick: (FavouriteEntity.Player) -> Unit
 ) {
-    val pagerState = rememberPagerState(pageCount = 3)
+    // Динамически определяем количество вкладок в зависимости от поддержки lineups
+    val pageCount = if (sportType?.supportsLineups == true) 3 else 2
+    val pagerState = rememberPagerState(pageCount = pageCount)
 
     Column(
         modifier = Modifier.background(Color.White)
     ) {
-        Tabs(pagerState = pagerState)
-        TabsContent(pagerState = pagerState, match, one, two, lineup, masa, matchId, onPlayerClick)
+        Tabs(pagerState = pagerState, sportType = sportType)
+        TabsContent(pagerState = pagerState, match, one, two, lineup, masa, matchId, sportType, onPlayerClick)
     }
 }
 
 @ExperimentalPagerApi
 @Composable
-fun Tabs(pagerState: PagerState) {
+fun Tabs(pagerState: PagerState, sportType: com.example.livescore.domain.models.SportType?) {
 
-    val list = listOf("Events", "Lineup", "Stats")
+    // Условно создаём список вкладок в зависимости от поддержки lineups
+    val list = if (sportType?.supportsLineups == true) {
+        listOf("Events", "Lineup", "Stats")
+    } else {
+        listOf("Events", "Stats")
+    }
 
     val scope = rememberCoroutineScope()
     TabRow(
@@ -419,10 +429,12 @@ fun TabsContent(
     lineup: List<Lineup>,
     masa: MatchDetailsModel,
     matchId: String,
+    sportType: com.example.livescore.domain.models.SportType?,
     onPlayerClick: (FavouriteEntity.Player) -> Unit
 ) {
 
     HorizontalPager(state = pagerState) { page ->
+        // Корректный маппинг индексов с учётом наличия/отсутствия вкладки Lineup
         when (page) {
             0 -> TabScreenOne(
                 tabName = "This is a Match events Tab Layout",
@@ -431,14 +443,30 @@ fun TabsContent(
                 two = two,
                 onPlayerClick = onPlayerClick
             )
-            1 -> TabScreenTwo(
-                tabName = "This is a Lineup tab Layout",
-                lineup = lineup,
-                one = one,
-                two = two,
-                onPlayerClick = onPlayerClick
+            1 -> {
+                if (sportType?.supportsLineups == true) {
+                    // Если lineups поддерживается, страница 1 = Lineup
+                    TabScreenTwo(
+                        tabName = "This is a Lineup tab Layout",
+                        lineup = lineup,
+                        one = one,
+                        two = two,
+                        onPlayerClick = onPlayerClick
+                    )
+                } else {
+                    // Если lineups НЕ поддерживается, страница 1 = Stats
+                    TabScreenThree(
+                        tabName = "This is a stats tab Layout",
+                        stata = masa,
+                        sportType = sportType
+                    )
+                }
+            }
+            2 -> TabScreenThree(
+                tabName = "This is a stats tab Layout",
+                stata = masa,
+                sportType = sportType
             )
-            2 -> TabScreenThree(tabName = "This is a stats tab Layout", stata = masa)
         }
     }
 }

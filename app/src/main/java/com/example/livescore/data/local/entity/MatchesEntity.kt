@@ -2,8 +2,13 @@ package com.example.livescore.data.local.entity
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
-import com.example.livescore.data.remote.dto.*
-import com.example.livescore.data.remote.dto.matches.*
+import com.example.livescore.data.remote.dto.matches.AwayTeam
+import com.example.livescore.data.remote.dto.matches.Group
+import com.example.livescore.data.remote.dto.matches.HomeTeam
+import com.example.livescore.data.remote.dto.matches.Round
+import com.example.livescore.data.remote.dto.matches.Stage
+import com.example.livescore.data.remote.dto.matches.Stats
+import com.example.livescore.data.remote.dto.matches.Venue
 
 @Entity(tableName = "matches_table")
 data class MatchesEntity(
