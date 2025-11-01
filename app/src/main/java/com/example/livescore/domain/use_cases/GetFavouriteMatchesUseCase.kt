@@ -36,7 +36,7 @@ class GetFavouriteMatchesUseCase @Inject constructor(
      */
     operator fun invoke(tab: FavouriteTab): Flow<Resource<List<DataModel>>> {
         return when (tab) {
-            FavouriteTab.TOURNAMENTS -> getMatchesForFavouriteTournaments()
+//            FavouriteTab.TOURNAMENTS -> getMatchesForFavouriteTournaments()
             FavouriteTab.TEAMS -> getMatchesForFavouriteTeams()
             FavouriteTab.PLAYERS -> getMatchesForFavouritePlayers()
         }

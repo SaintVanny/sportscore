@@ -47,17 +47,17 @@ fun ScorersScreen(viewModel: FavouritesViewModel = hiltViewModel()) {
 
             // Динамический контент в зависимости от selectedTab
             when (selectedTab) {
-                FavouriteTab.TOURNAMENTS -> {
-                    if (screenState.favouriteTournaments.isEmpty()) {
-                        EmptyFavouritesPlaceholder("Нет избранных турниров")
-                    } else {
-                        LazyColumn(modifier = Modifier.fillMaxSize()) {
-                            items(screenState.favouriteTournaments) { tournament ->
-                                TournamentListItem(tournament = tournament)
-                            }
-                        }
-                    }
-                }
+//                FavouriteTab.TOURNAMENTS -> {
+//                    if (screenState.favouriteTournaments.isEmpty()) {
+//                        EmptyFavouritesPlaceholder("Нет избранных турниров")
+//                    } else {
+//                        LazyColumn(modifier = Modifier.fillMaxSize()) {
+//                            items(screenState.favouriteTournaments) { tournament ->
+//                                TournamentListItem(tournament = tournament)
+//                            }
+//                        }
+//                    }
+//                }
                 FavouriteTab.TEAMS -> {
                     if (screenState.favouriteTeams.isEmpty()) {
                         EmptyFavouritesPlaceholder("Нет избранных команд")
@@ -152,7 +152,7 @@ fun FavouriteTabs(
     onTabSelected: (FavouriteTab) -> Unit
 ) {
     val tabs = listOf(
-        FavouriteTab.TOURNAMENTS to "Tournaments",
+//        FavouriteTab.TOURNAMENTS to "Tournaments",
         FavouriteTab.PLAYERS to "Players",
         FavouriteTab.TEAMS to "Teams"
     )

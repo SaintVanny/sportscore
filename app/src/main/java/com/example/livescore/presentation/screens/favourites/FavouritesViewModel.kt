@@ -19,7 +19,7 @@ import javax.inject.Inject
  * Типы табов для экрана Favourites
  */
 enum class FavouriteTab {
-    TOURNAMENTS,
+//    TOURNAMENTS,
     PLAYERS,
     TEAMS
 }
@@ -44,7 +44,8 @@ class FavouritesViewModel @Inject constructor(
         private const val TAG = "FavouritesViewModel"
     }
 
-    private val _selectedTab = mutableStateOf(FavouriteTab.TOURNAMENTS)
+//    private val _selectedTab = mutableStateOf(FavouriteTab.TOURNAMENTS)
+    private val _selectedTab = mutableStateOf(FavouriteTab.PLAYERS)
     val selectedTab: State<FavouriteTab> = _selectedTab
 
     private val _screenState = mutableStateOf(FavouritesScreenState())
@@ -53,7 +54,8 @@ class FavouritesViewModel @Inject constructor(
     init {
         Log.d(TAG, "ViewModel initialized")
         // Загружаем данные для первого таба по умолчанию
-        loadFavouritesForTab(FavouriteTab.TOURNAMENTS)
+//        loadFavouritesForTab(FavouriteTab.TOURNAMENTS)
+        loadFavouritesForTab(FavouriteTab.PLAYERS)
     }
 
     /**
@@ -74,7 +76,7 @@ class FavouritesViewModel @Inject constructor(
     private fun loadFavouritesForTab(tab: FavouriteTab) {
         Log.d(TAG, "loadFavouritesForTab() called with tab: $tab")
         when (tab) {
-            FavouriteTab.TOURNAMENTS -> loadTournaments()
+//            FavouriteTab.TOURNAMENTS -> loadTournaments()
             FavouriteTab.TEAMS -> loadTeams()
             FavouriteTab.PLAYERS -> loadPlayers()
         }
